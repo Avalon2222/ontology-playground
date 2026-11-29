@@ -328,3 +328,12 @@ def test_filter_angka_simbol_lebih_besar_sama_dengan(kon):
     assert [(x.operator, float(x.nilai)) for x in f] == [("<=", 2000.0)]
     # 2000 setelah ≤ adalah batas angka, bukan tahun.
     assert not any(x.operator == "tahun" for x in f)
+
+
+def test_angka_parser_gaya_inggris_dengan_desimal():
+    assert kueri._angka("1,000.5", None) == pytest.approx(1_000.5)
+    assert kueri._angka("12,345,678.25", None) == pytest.approx(12_345_678.25)
+    assert kueri._angka("1,000.5", "ribu") == pytest.approx(1_000_500)
+    # Gaya Indonesia tetap seperti semula.
+    assert kueri._angka("1.000,5", None) == pytest.approx(1_000.5)
+    assert kueri._angka("2,75", "ribu") == pytest.approx(2_750)
