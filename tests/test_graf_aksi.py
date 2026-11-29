@@ -224,3 +224,13 @@ def test_aksi_judul_kosong_pakai_id(judul):
     assert c.judul == "KPL-001"
     c2 = aksi.jalankan(audit, "tambah_catatan", "kapal", "KPL-001", " MV Celebes ", {"catatan": "cek"})
     assert c2.judul == "MV Celebes"
+
+
+def test_aksi_tipe_beda_huruf_atau_berspasi_tetap_dikenali():
+    audit = []
+    c = aksi.jalankan(audit, "tambah_catatan", " Kapal ", "KPL-001", "MV X", {"catatan": "uji"},
+                      waktu=datetime(2026, 11, 5, 10, 0))
+    assert c.tipe == "kapal"
+    assert aksi.riwayat_objek(audit, "kapal", "KPL-001") == [c]
+    with pytest.raises(ValueError, match="tidak berlaku untuk tipe"):
+        aksi.jalankan(audit, "tutup_insiden", None, "INS-1", "x", {"hasil": "selesai tanpa sanksi"})
