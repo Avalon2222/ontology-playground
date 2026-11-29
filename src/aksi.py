@@ -58,8 +58,11 @@ def jalankan(audit: list[CatatanAudit], aksi_id: str, tipe: str, id_objek: str, 
     if aksi_id not in DEFINISI_AKSI:
         raise ValueError(f"Aksi '{aksi_id}' tidak dikenal. Pilihan: {', '.join(DEFINISI_AKSI)}")
     a = DEFINISI_AKSI[aksi_id]
+    # Tipe dirapikan seperti id dan parameter: "Kapal" atau "kapal " dari pemanggil tetap kapal,
+    # dan yang dicatat adalah ejaan resmi supaya riwayat_objek menemukannya.
+    tipe = str(tipe).strip().lower() if tipe is not None else ""
     if tipe not in a.tipe_objek:
-        raise ValueError(f"Aksi '{a.label}' tidak berlaku untuk tipe {tipe}.")
+        raise ValueError(f"Aksi '{a.label}' tidak berlaku untuk tipe {tipe or '(kosong)'}.")
     if id_objek is None or not str(id_objek).strip():
         # Catatan tanpa objek tidak akan pernah muncul di halaman objek mana pun.
         raise ValueError("Objek tujuan aksi belum dipilih.")
