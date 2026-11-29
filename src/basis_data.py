@@ -32,6 +32,22 @@ class KesalahanSQL(ValueError):
     """SQL ditolak sebelum dijalankan (bukan SELECT, atau mengandung perintah tulis)."""
 
 
+def _teks_angka(v: str) -> str:
+    """Teks angka dari CSV menjadi bentuk yang dimengerti to_numeric.
+
+    "1,5" (koma desimal) menjadi "1.5". Angka dengan pemisah ribuan sekaligus desimal ("1.250,5" gaya
+    Indonesia, "1,250.5" gaya Inggris) dulu jadi sel kosong; tanda yang muncul terakhir dianggap desimal.
+    "2.500" sendiri dibiarkan karena ambigu.
+    """
+    if "," in v and "." in v:
+        if v.rfind(",") > v.rfind("."):
+            return v.replace(".", "").replace(",", ".")
+        return v.replace(",", "")
+    if v.count(",") == 1:
+        return v.replace(",", ".")
+    return v
+
+
 def muat_tabel(nama: str, dir_data: Path = DIR_DATA) -> pd.DataFrame:
     df = pd.read_csv(dir_data / f"{nama}.csv", dtype=str, keep_default_na=False)
     # kolom angka dikembalikan ke numerik; kolom lain tetap teks (id dan kode seperti '09' tidak boleh berubah)
@@ -39,7 +55,7 @@ def muat_tabel(nama: str, dir_data: Path = DIR_DATA) -> pd.DataFrame:
         if kolom in {"lat", "lon", "penduduk_juta", "dwt", "panjang_m", "tahun_dibangun", "tahun_berdiri", "muatan",
                      "jarak_km", "hari_tertahan", "peringkat"}:
             # Desimal gaya Indonesia ("1,5") dari suntingan manual dulu jadi sel kosong tanpa peringatan.
-            teks = df[kolom].str.strip().map(lambda v: v.replace(",", ".") if v.count(",") == 1 and "." not in v else v)
+            teks = df[kolom].str.strip().map(_teks_angka)
             angka = pd.to_numeric(teks, errors="coerce")
             # "inf" ikut terbaca sebagai angka; di SQLite jadi Inf dan tampil "inf ton" di hover serta
             # menang di setiap urutan "terbesar". Perlakukan seperti sel kosong.

@@ -256,3 +256,12 @@ def test_sql_aman_komentar_berisi_titik_koma_atau_kata_terlarang(kon):
     assert df["n"].iloc[0] == basis_data.hitung_objek(kon)["kapal"]
     with pytest.raises(basis_data.KesalahanSQL):
         basis_data.jalankan_sql_aman(kon, "SELECT 1; DROP TABLE kapal -- komentar")
+
+
+def test_muat_tabel_angka_dengan_pemisah_ribuan_dan_desimal(tmp_path):
+    (tmp_path / "kapal.csv").write_text(
+        "id,nama,dwt\nK1,A,\"1.250,5\"\nK2,B,\"1,250.5\"\nK3,C,\"12.345.678,9\"\nK4,D,\"2,5\"\nK5,E,inf\n", encoding="utf-8"
+    )
+    df = basis_data.muat_tabel("kapal", tmp_path)
+    assert df["dwt"].tolist()[:4] == [1250.5, 1250.5, 12345678.9, 2.5]
+    assert df["dwt"].isna().iloc[4]
