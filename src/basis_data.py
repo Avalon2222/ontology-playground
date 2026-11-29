@@ -181,6 +181,10 @@ def cari_objek(kon: sqlite3.Connection, tipe: str, teks: str = "", filter_katego
         syarat.append("(" + " OR ".join(f"LOWER({k}) LIKE ? ESCAPE '\\'" for k in kolom_cari) + ")")
         params += [f"%{pola}%"] * len(kolom_cari)
     for kolom, nilai in (filter_kategori or {}).items():
+        # Kolom yang tidak ada di tipe ini dulu gagal sebagai DatabaseError SQLite ("no such column");
+        # sebut kolom yang sah supaya salah ketik di kode pemanggil langsung ketahuan.
+        if kolom != "id" and kolom not in t.properti_dict():
+            raise ValueError(f"Kolom filter '{kolom}' tidak ada di tipe {tipe}. Pilihan: {sorted(t.properti_dict())}")
         # Satu nilai sebagai teks ("tanker") dibungkus jadi daftar; kalau tidak, teks itu dipecah
         # per huruf dan dicari "t", "a", "n", ... sehingga hasilnya selalu kosong.
         if isinstance(nilai, str):

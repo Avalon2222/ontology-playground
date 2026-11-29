@@ -273,3 +273,9 @@ def test_sql_aman_komentar_blok_berisi_titik_koma_atau_kata_terlarang(kon):
     assert df["n"].iloc[0] == basis_data.hitung_objek(kon)["kapal"]
     with pytest.raises(basis_data.KesalahanSQL):
         basis_data.jalankan_sql_aman(kon, "SELECT 1 /* a */; DROP TABLE kapal")
+
+
+def test_cari_objek_kolom_filter_tidak_dikenal_ditolak_dengan_pesan_jelas(kon):
+    with pytest.raises(ValueError, match="Kolom filter 'kolom_hantu' tidak ada di tipe kapal"):
+        basis_data.cari_objek(kon, "kapal", "", {"kolom_hantu": ["x"]})
+    assert not basis_data.cari_objek(kon, "kapal", "", {"id": ["KPL-001"]}).empty
