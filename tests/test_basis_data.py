@@ -265,3 +265,11 @@ def test_muat_tabel_angka_dengan_pemisah_ribuan_dan_desimal(tmp_path):
     df = basis_data.muat_tabel("kapal", tmp_path)
     assert df["dwt"].tolist()[:4] == [1250.5, 1250.5, 12345678.9, 2.5]
     assert df["dwt"].isna().iloc[4]
+
+
+def test_sql_aman_komentar_blok_berisi_titik_koma_atau_kata_terlarang(kon):
+    sql = "SELECT COUNT(*) AS n /* cek dulu; nanti drop filter\n lama */ FROM kapal"
+    df = basis_data.jalankan_sql_aman(kon, sql, batas=5)
+    assert df["n"].iloc[0] == basis_data.hitung_objek(kon)["kapal"]
+    with pytest.raises(basis_data.KesalahanSQL):
+        basis_data.jalankan_sql_aman(kon, "SELECT 1 /* a */; DROP TABLE kapal")

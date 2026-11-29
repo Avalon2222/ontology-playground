@@ -101,6 +101,8 @@ def jalankan_sql_aman(kon: sqlite3.Connection, sql: str, batas: int = 500) -> pd
     tanpa_teks = re.sub(r"'(?:[^']|'')*'", "''", bersih)
     # Komentar "-- ..." bukan perintah: "-- cek; nanti" atau "-- drop lama" dulu membuat kueri ditolak.
     tanpa_teks = re.sub(r"--[^\n]*", "", tanpa_teks)
+    # Komentar blok "/* ... */" juga bukan perintah; dulu "/* drop filter lama; */" ikut ditolak.
+    tanpa_teks = re.sub(r"/\*.*?\*/", " ", tanpa_teks, flags=re.S)
     if ";" in tanpa_teks:
         raise KesalahanSQL("Hanya satu pernyataan per kueri.")
     if not re.match(r"^(select|with)\b", bersih, re.IGNORECASE):
