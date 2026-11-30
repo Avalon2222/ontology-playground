@@ -2,6 +2,7 @@
 
 import sqlite3
 
+import pandas as pd
 import pytest
 
 from src import basis_data
@@ -279,3 +280,18 @@ def test_cari_objek_kolom_filter_tidak_dikenal_ditolak_dengan_pesan_jelas(kon):
     with pytest.raises(ValueError, match="Kolom filter 'kolom_hantu' tidak ada di tipe kapal"):
         basis_data.cari_objek(kon, "kapal", "", {"kolom_hantu": ["x"]})
     assert not basis_data.cari_objek(kon, "kapal", "", {"id": ["KPL-001"]}).empty
+
+
+def test_objek_terisolasi_temukan_objek_tanpa_tautan(tmp_path):
+    awal = basis_data.objek_terisolasi(basis_data.buat_koneksi()).set_index("tipe")
+    assert list(awal.index) == list(TIPE_OBJEK)
+    # Salin data lalu tambahkan satu pelabuhan yang tidak disinggahi pelayaran mana pun.
+    for f in basis_data.DIR_DATA.glob("*.csv"):
+        (tmp_path / f.name).write_bytes(f.read_bytes())
+    pelabuhan = basis_data.muat_tabel("pelabuhan")
+    baru = {k: "" for k in pelabuhan.columns} | {"id": "ZZSEPI", pelabuhan.columns[1]: "Pelabuhan Sepi"}
+    pd.concat([pelabuhan, pd.DataFrame([baru])]).to_csv(tmp_path / "pelabuhan.csv", index=False)
+    sesudah = basis_data.objek_terisolasi(basis_data.buat_koneksi(tmp_path)).set_index("tipe")
+    assert sesudah.loc["pelabuhan", "terisolasi"] == awal.loc["pelabuhan", "terisolasi"] + 1
+    assert sesudah.loc["pelabuhan", "objek"] == awal.loc["pelabuhan", "objek"] + 1
+    assert "ZZSEPI" in sesudah.loc["pelabuhan", "contoh"]
