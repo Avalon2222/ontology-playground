@@ -390,6 +390,11 @@ with tab_graf:
     with kg2:
         st.markdown(f"**{g.number_of_nodes()} simpul · {g.number_of_edges()} sisi**")
         st.dataframe(graf.ringkasan_graf(g), hide_index=True, width="stretch")
+        pusat = graf.simpul_terhubung(g, 5, kecuali=graf.kunci(tipe_akar, id_akar))
+        if not pusat.empty:
+            st.markdown("**Simpul paling terhubung**")
+            st.dataframe(pusat[["nama", "tipe", "tetangga"]], hide_index=True, width="stretch",
+                         column_config={"nama": "Objek", "tipe": "Tipe", "tetangga": "Tetangga"})
         if titik and titik[0].get("customdata"):
             tp, idp = graf.pisah(str(titik[0]["customdata"]))
             st.markdown(f"Dipilih: {TIPE_OBJEK[tp].ikon} **{judul(tp, idp)}**")
