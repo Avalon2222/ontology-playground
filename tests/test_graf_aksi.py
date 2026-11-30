@@ -271,3 +271,10 @@ def test_jalur_dari_akar_baca_label_sesuai_arah(kon):
     balik = graf.jalur_dari_akar(g, akar, saudara)
     assert balik.count("→") == 2 and f"—{l.label_balik}→" in balik
     assert graf.jalur_dari_akar(g, akar, "kapal:TIDAK-ADA") is None
+
+
+def test_urut_prioritas_tinggi_dulu_lalu_terbaru():
+    def c(id_, prio, jam):
+        return aksi.CatatanAudit(datetime(2026, 1, 1, jam), "tandai_pemeriksaan", "kapal", id_, id_, {"prioritas": prio})
+    pantau = [c("A", "rendah", 9), c("B", "tinggi", 8), c("C", "sedang", 7), c("D", "tinggi", 10), c("E", "?", 11)]
+    assert [x.id_objek for x in aksi.urut_prioritas(pantau)] == ["D", "B", "C", "A", "E"]

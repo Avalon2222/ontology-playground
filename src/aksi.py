@@ -108,6 +108,18 @@ def daftar_pantau(audit: list[CatatanAudit]) -> list[CatatanAudit]:
     return sorted(terakhir.values(), key=lambda c: c.waktu, reverse=True)
 
 
+URUTAN_PRIORITAS = {"tinggi": 0, "sedang": 1, "rendah": 2}
+
+
+def urut_prioritas(pantau: list[CatatanAudit]) -> list[CatatanAudit]:
+    """Daftar pantau diurutkan dari prioritas tertinggi; dalam prioritas yang sama, yang terbaru di atas.
+
+    Prioritas yang tidak dikenal ditaruh paling bawah.
+    """
+    terbaru = sorted(pantau, key=lambda c: c.waktu, reverse=True)
+    return sorted(terbaru, key=lambda c: URUTAN_PRIORITAS.get(str(c.parameter.get("prioritas", "")).lower(), 99))
+
+
 def audit_ke_csv(audit: list[CatatanAudit]) -> bytes:
     """Jejak audit sebagai CSV (UTF-8 dengan BOM supaya Excel membaca huruf non-ASCII dengan benar).
 
