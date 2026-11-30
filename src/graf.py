@@ -169,6 +169,28 @@ def simpul_terhubung(g: nx.Graph, n: int = 5, kecuali: str | None = None) -> pd.
     return df.sort_values(["tetangga", "nama"], ascending=[False, True], kind="mergesort").head(n).reset_index(drop=True)
 
 
+def jalur_dari_akar(g: nx.Graph, akar: str, tujuan: str) -> str | None:
+    """Jalur terpendek dari akar ke simpul tujuan sebagai kalimat: "A —dimiliki oleh→ B —memiliki→ C".
+
+    Label tautan dibaca sesuai arah langkah (label atau label_balik). None kalau tidak terhubung.
+    """
+    if akar not in g or tujuan not in g:
+        return None
+    try:
+        langkah = nx.shortest_path(g, akar, tujuan)
+    except nx.NetworkXNoPath:
+        return None
+    teks = judul_simpul({"id": pisah(akar)[1], **g.nodes[akar]})
+    for u, v in zip(langkah, langkah[1:]):
+        l = TIPE_TAUTAN.get(g.edges[u, v].get("tautan"))
+        if l is None:
+            label = "terhubung"
+        else:
+            label = l.label if (g.nodes[u]["tipe"], g.nodes[v]["tipe"]) == (l.sumber, l.tujuan) else l.label_balik
+        teks += f" —{label}→ " + judul_simpul({"id": pisah(v)[1], **g.nodes[v]})
+    return teks
+
+
 def graf_penuh(kon: sqlite3.Connection, tipe_aktif: set[str]) -> nx.Graph:
     """Graf seluruh ontologi untuk tipe objek terpilih (dipakai untuk statistik derajat)."""
     sisi = basis_data.semua_sisi(kon)

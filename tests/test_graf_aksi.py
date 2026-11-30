@@ -259,3 +259,15 @@ def test_simpul_terhubung_lewati_akar_dan_urut_derajat(kon):
     assert pusat["tetangga"].tolist() == sorted(pusat["tetangga"], reverse=True)
     assert pusat.loc[0, "tetangga"] == max(d for k, d in g.degree() if k != akar)
     assert graf.simpul_terhubung(g.subgraph([akar]), kecuali=akar).empty
+
+
+def test_jalur_dari_akar_baca_label_sesuai_arah(kon):
+    g = graf.subgraf(kon, "kapal", "KPL-001", kedalaman=2, tautan_aktif={"kapal_dimiliki_oleh"})
+    akar, pemilik = "kapal:KPL-001", "perusahaan:pt_skl"
+    l = graf.TIPE_TAUTAN["kapal_dimiliki_oleh"]
+    pergi = graf.jalur_dari_akar(g, akar, pemilik)
+    assert pergi.startswith("MV Celebes Sentosa 8") and f"—{l.label}→" in pergi
+    saudara = next(k for k in g if k.startswith("kapal:") and k != akar)
+    balik = graf.jalur_dari_akar(g, akar, saudara)
+    assert balik.count("→") == 2 and f"—{l.label_balik}→" in balik
+    assert graf.jalur_dari_akar(g, akar, "kapal:TIDAK-ADA") is None
