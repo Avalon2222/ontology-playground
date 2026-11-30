@@ -244,6 +244,21 @@ def semua_sisi(kon: sqlite3.Connection) -> pd.DataFrame:
     return pd.concat(bagian, ignore_index=True)
 
 
+def objek_terisolasi(kon: sqlite3.Connection) -> pd.DataFrame:
+    """Per tipe objek: berapa objek yang tidak punya satu tautan pun (tidak muncul sebagai sumber maupun tujuan).
+
+    Objek terisolasi tidak bisa ditemukan lewat graf atau pertanyaan berantai, jadi layak diperiksa.
+    """
+    sisi = semua_sisi(kon)
+    terhubung = set(sisi["sumber"]) | set(sisi["tujuan"])
+    baris = []
+    for t in TIPE_OBJEK:
+        ids = semua_objek(kon, t)["id"].astype(str)
+        sendiri = sorted(i for i in ids if f"{t}:{i}" not in terhubung)
+        baris.append({"tipe": t, "objek": len(ids), "terisolasi": len(sendiri), "contoh": ", ".join(sendiri[:5])})
+    return pd.DataFrame(baris, columns=["tipe", "objek", "terisolasi", "contoh"])
+
+
 def cek_integritas(kon: sqlite3.Connection) -> list[str]:
     """Setiap kolom penunjuk (foreign key) harus menunjuk id yang ada. Mengembalikan daftar masalah (kosong = sehat)."""
     masalah = []

@@ -579,6 +579,13 @@ with tab_data:
         st.error("Integritas referensi: " + "; ".join(masalah))
     else:
         st.success(f"Integritas referensi OK: semua {angka(TOTAL_TAUTAN)} tautan menunjuk objek yang ada.")
+    sendiri = basis_data.objek_terisolasi(kon)
+    n_sendiri = int(sendiri["terisolasi"].sum())
+    with st.expander(f"🏝️ Objek tanpa tautan ({n_sendiri})"):
+        st.caption("Objek yang tidak terhubung ke objek lain tidak akan muncul di graf maupun jawaban pertanyaan berantai.")
+        tampil = sendiri.assign(tipe=sendiri["tipe"].map(lambda t: f"{TIPE_OBJEK[t].ikon} {TIPE_OBJEK[t].label}"))
+        st.dataframe(tampil, hide_index=True, width="stretch",
+                     column_config={"tipe": "Tipe", "objek": "Objek", "terisolasi": "Tanpa tautan", "contoh": "Contoh id"})
     st.markdown("**Unduh**")
     kol_unduh = st.columns(4)
     for i, nama in enumerate(list(TIPE_OBJEK) + basis_data.TABEL_PENGHUBUNG):
