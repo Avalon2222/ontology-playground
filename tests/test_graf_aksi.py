@@ -234,3 +234,18 @@ def test_aksi_tipe_beda_huruf_atau_berspasi_tetap_dikenali():
     assert aksi.riwayat_objek(audit, "kapal", "KPL-001") == [c]
     with pytest.raises(ValueError, match="tidak berlaku untuk tipe"):
         aksi.jalankan(audit, "tutup_insiden", None, "INS-1", "x", {"hasil": "selesai tanpa sanksi"})
+
+
+def test_audit_ke_csv_urut_waktu_dan_bom():
+    audit = []
+    aksi.jalankan(audit, "tambah_catatan", "pelabuhan", "IDBPN", "Semayang", {"catatan": "cek, ulang"},
+                  waktu=datetime(2026, 1, 2, 9, 0))
+    aksi.jalankan(audit, "tandai_pemeriksaan", "kapal", "KPL-001", "MV Celebes", {"prioritas": "tinggi", "alasan": "AIS mati"},
+                  waktu=datetime(2026, 1, 1, 8, 30))
+    teks = aksi.audit_ke_csv(audit)
+    assert teks.startswith("﻿".encode("utf-8"))
+    baris = teks.decode("utf-8-sig").splitlines()
+    assert baris[0] == "waktu,aksi,tipe,id_objek,judul,parameter"
+    assert baris[1] == "2026-01-01T08:30:00,Tandai untuk pemeriksaan,kapal,KPL-001,MV Celebes,prioritas=tinggi; alasan=AIS mati"
+    assert baris[2].endswith('"catatan=cek, ulang"')
+    assert aksi.audit_ke_csv([]).decode("utf-8-sig") == "waktu,aksi,tipe,id_objek,judul,parameter\n"
