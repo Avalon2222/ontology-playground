@@ -398,6 +398,9 @@ with tab_graf:
         if titik and titik[0].get("customdata"):
             tp, idp = graf.pisah(str(titik[0]["customdata"]))
             st.markdown(f"Dipilih: {TIPE_OBJEK[tp].ikon} **{judul(tp, idp)}**")
+            jalur = graf.jalur_dari_akar(g, graf.kunci(tipe_akar, id_akar), graf.kunci(tp, idp))
+            if jalur and "→" in jalur:
+                st.caption(f"Jalur dari akar: {jalur}")
             if st.button("Buka objek ini", key="graf_buka"):
                 buka_objek(tp, idp)
                 st.session_state["graf_akar"] = (tp, idp)
