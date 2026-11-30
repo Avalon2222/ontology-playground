@@ -9,6 +9,8 @@ basis data, supaya basis data tetap read-only dan setiap pengunjung punya ruang 
 
 from __future__ import annotations
 
+import csv
+import io
 from dataclasses import dataclass, field
 from datetime import datetime
 
@@ -104,3 +106,18 @@ def daftar_pantau(audit: list[CatatanAudit]) -> list[CatatanAudit]:
         if c.aksi == "tandai_pemeriksaan" and (c.id_objek not in terakhir or c.waktu >= terakhir[c.id_objek].waktu):
             terakhir[c.id_objek] = c
     return sorted(terakhir.values(), key=lambda c: c.waktu, reverse=True)
+
+
+def audit_ke_csv(audit: list[CatatanAudit]) -> bytes:
+    """Jejak audit sebagai CSV (UTF-8 dengan BOM supaya Excel membaca huruf non-ASCII dengan benar).
+
+    Satu baris per eksekusi aksi, urut waktu; parameter digabung jadi teks "nama=nilai; nama=nilai".
+    """
+    buf = io.StringIO()
+    tulis = csv.writer(buf, lineterminator="\n")
+    tulis.writerow(["waktu", "aksi", "tipe", "id_objek", "judul", "parameter"])
+    for c in sorted(audit, key=lambda c: c.waktu):
+        label = DEFINISI_AKSI[c.aksi].label if c.aksi in DEFINISI_AKSI else c.aksi
+        tulis.writerow([c.waktu.isoformat(timespec="seconds"), label, c.tipe, c.id_objek, c.judul,
+                        "; ".join(f"{k}={v}" for k, v in c.parameter.items())])
+    return buf.getvalue().encode("utf-8-sig")
