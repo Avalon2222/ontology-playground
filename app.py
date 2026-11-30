@@ -111,6 +111,8 @@ with st.sidebar:
     with st.expander(f"👁️ Daftar pantau ({len(pantau)})", expanded=bool(pantau)):
         if not pantau:
             st.caption("Belum ada kapal yang ditandai. Buka sebuah kapal di tab *Objects* lalu jalankan aksi *Tandai untuk pemeriksaan*.")
+        elif len(pantau) > 1 and st.toggle("Urutkan menurut prioritas", value=True, key="pantau_prioritas"):
+            pantau = aksi.urut_prioritas(pantau)
         for c in pantau:
             kol1, kol2 = st.columns([4, 1])
             kol1.markdown(f"🚢 **{c.judul}** · prioritas {c.parameter.get('prioritas')}  \n_{c.parameter.get('alasan')}_")
