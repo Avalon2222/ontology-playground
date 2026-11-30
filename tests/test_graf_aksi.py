@@ -249,3 +249,13 @@ def test_audit_ke_csv_urut_waktu_dan_bom():
     assert baris[1] == "2026-01-01T08:30:00,Tandai untuk pemeriksaan,kapal,KPL-001,MV Celebes,prioritas=tinggi; alasan=AIS mati"
     assert baris[2].endswith('"catatan=cek, ulang"')
     assert aksi.audit_ke_csv([]).decode("utf-8-sig") == "waktu,aksi,tipe,id_objek,judul,parameter\n"
+
+
+def test_simpul_terhubung_lewati_akar_dan_urut_derajat(kon):
+    g = graf.subgraf(kon, "kapal", "KPL-001", kedalaman=2, tipe_dilewati={"pelayaran", "insiden"})
+    akar = "kapal:KPL-001"
+    pusat = graf.simpul_terhubung(g, 3, kecuali=akar)
+    assert akar not in pusat["kunci"].tolist() and len(pusat) == 3
+    assert pusat["tetangga"].tolist() == sorted(pusat["tetangga"], reverse=True)
+    assert pusat.loc[0, "tetangga"] == max(d for k, d in g.degree() if k != akar)
+    assert graf.simpul_terhubung(g.subgraph([akar]), kecuali=akar).empty

@@ -157,6 +157,18 @@ def ringkasan_graf(g: nx.Graph) -> pd.DataFrame:
                         columns=["tipe", "jumlah"])
 
 
+def simpul_terhubung(g: nx.Graph, n: int = 5, kecuali: str | None = None) -> pd.DataFrame:
+    """Simpul dengan tetangga terbanyak di graf (derajat). Simpul `kecuali` (biasanya akar) dilewati.
+
+    Seri diurutkan menurut nama simpul supaya tabel tidak berubah-ubah antar rerun.
+    """
+    baris = [{"kunci": k, "tipe": f"{TIPE_OBJEK[d['tipe']].ikon} {TIPE_OBJEK[d['tipe']].label}",
+              "nama": judul_simpul(d), "tetangga": g.degree(k)}
+             for k, d in g.nodes(data=True) if k != kecuali]
+    df = pd.DataFrame(baris, columns=["kunci", "tipe", "nama", "tetangga"])
+    return df.sort_values(["tetangga", "nama"], ascending=[False, True], kind="mergesort").head(n).reset_index(drop=True)
+
+
 def graf_penuh(kon: sqlite3.Connection, tipe_aktif: set[str]) -> nx.Graph:
     """Graf seluruh ontologi untuk tipe objek terpilih (dipakai untuk statistik derajat)."""
     sisi = basis_data.semua_sisi(kon)
