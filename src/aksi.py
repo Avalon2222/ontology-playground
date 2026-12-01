@@ -133,3 +133,17 @@ def audit_ke_csv(audit: list[CatatanAudit]) -> bytes:
         tulis.writerow([c.waktu.isoformat(timespec="seconds"), label, c.tipe, c.id_objek, c.judul,
                         "; ".join(f"{k}={v}" for k, v in c.parameter.items())])
     return buf.getvalue().encode("utf-8-sig")
+
+
+def ringkas_audit(audit: list[CatatanAudit]) -> list[tuple[str, int, int]]:
+    """Ringkasan jejak audit per jenis aksi: (label aksi, berapa kali dijalankan, berapa objek berbeda).
+
+    Diurutkan dari aksi yang paling sering; seri menurut label. Aksi yang tidak dikenal memakai id-nya sebagai label.
+    """
+    jumlah: dict[str, int] = {}
+    objek: dict[str, set[tuple[str, str]]] = {}
+    for c in audit:
+        label = DEFINISI_AKSI[c.aksi].label if c.aksi in DEFINISI_AKSI else c.aksi
+        jumlah[label] = jumlah.get(label, 0) + 1
+        objek.setdefault(label, set()).add((c.tipe, c.id_objek))
+    return sorted(((l, n, len(objek[l])) for l, n in jumlah.items()), key=lambda t: (-t[1], t[0]))
