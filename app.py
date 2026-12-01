@@ -606,6 +606,14 @@ with tab_data:
             fig.update_layout(xaxis_title=None, legend_title=None, height=340, margin=dict(l=10, r=10, t=50, b=10))
             st.plotly_chart(fig, width="stretch")
             st.caption(f"Total {angka(int(tren['hari_tertahan'].sum()))} hari kapal tertahan akibat insiden.")
+    with st.expander("⚓ Pelabuhan dengan insiden terbanyak per 100 singgahan"):
+        rawan = statistik.rasio_insiden_pelabuhan(kon, min_singgah=10, n=10)
+        st.dataframe(rawan, hide_index=True, width="stretch", column_config={
+            "pelabuhan": "Pelabuhan", "singgah": "Singgahan", "insiden": "Insiden",
+            "per_100": st.column_config.ProgressColumn("Insiden per 100 singgahan", format="%.1f",
+                                                       min_value=0, max_value=float(max(rawan["per_100"].max(), 1)) if not rawan.empty else 1.0)})
+        st.caption("Singgahan = pelayaran yang berangkat dari atau tiba di pelabuhan itu. Pelabuhan dengan kurang dari "
+                   "10 singgahan tidak ditampilkan supaya satu insiden tidak membuat rasionya melonjak.")
     st.markdown("**Unduh**")
     kol_unduh = st.columns(4)
     for i, nama in enumerate(list(TIPE_OBJEK) + basis_data.TABEL_PENGHUBUNG):
