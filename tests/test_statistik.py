@@ -75,3 +75,28 @@ def test_insiden_per_kuartal_isi_kuartal_kosong(tmp_path):
     assert q["tinggi"].tolist() == [1, 0, 0]          # huruf besar disamakan
     assert q["sedang"].tolist() == [0, 0, 2]
     assert q["hari_tertahan"].tolist() == [4, 0, 3]
+
+
+def test_rasio_insiden_pelabuhan_abaikan_pelabuhan_sepi(tmp_path):
+    def ubah(nama, df):
+        if nama == "pelayaran":
+            df = df.head(13).copy()
+            df["asal_id"] = ["IDJKT"] * 10 + ["IDSUB", "IDSUB", "IDBPN"]
+            df["tujuan_id"] = ["SGSIN"] * 10 + ["IDJKT", "IDJKT", "IDSUB"]
+            return df
+        if nama == "insiden":
+            df = df.head(4).copy()
+            df["pelabuhan_id"] = ["IDJKT", "IDJKT", "IDJKT", "IDBPN"]
+            return df
+        return None
+    r = statistik.rasio_insiden_pelabuhan(_koneksi_kecil(tmp_path, ubah), min_singgah=10)
+    assert r["pelabuhan"].tolist() == ["Tanjung Priok", "Singapura"]
+    assert r.loc[0, "singgah"] == 12 and r.loc[0, "insiden"] == 3 and r.loc[0, "per_100"] == 25.0
+    assert r.loc[1, "insiden"] == 0                    # Balikpapan (1 singgah) tidak ikut walau rasionya 100
+    assert statistik.rasio_insiden_pelabuhan(_koneksi_kecil(tmp_path, ubah), n=0).empty
+
+
+def test_rasio_insiden_pelabuhan_data_asli(kon):
+    r = statistik.rasio_insiden_pelabuhan(kon, min_singgah=10, n=5)
+    assert len(r) == 5 and (r["singgah"] >= 10).all()
+    assert r["per_100"].is_monotonic_decreasing

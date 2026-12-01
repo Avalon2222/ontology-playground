@@ -66,3 +66,30 @@ def insiden_per_kuartal(kon: sqlite3.Connection) -> pd.DataFrame:
     hasil["hari_tertahan"] = df.groupby("kuartal")["hari_tertahan"].sum().reindex(semua, fill_value=0).astype(int)
     hasil.index = hasil.index.astype(str)
     return hasil.rename_axis("kuartal").reset_index()[kolom]
+
+
+def rasio_insiden_pelabuhan(kon: sqlite3.Connection, min_singgah: int = 10, n: int = 10) -> pd.DataFrame:
+    """Pelabuhan dengan insiden terbanyak per 100 singgahan (pelayaran yang berangkat dari atau tiba di sana).
+
+    Pelabuhan dengan singgahan di bawah `min_singgah` dilewati, karena satu insiden di pelabuhan sepi
+    membuat rasionya melonjak. Seri rasio diurutkan menurut jumlah insiden, lalu nama.
+    """
+    kolom = ["pelabuhan", "singgah", "insiden", "per_100"]
+    singgah = sql_df(kon, """
+        SELECT pelabuhan_id, COUNT(*) AS singgah FROM (
+            SELECT asal_id AS pelabuhan_id FROM pelayaran
+            UNION ALL
+            SELECT tujuan_id FROM pelayaran WHERE tujuan_id <> asal_id
+        ) GROUP BY pelabuhan_id
+    """)
+    insiden = sql_df(kon, "SELECT pelabuhan_id, COUNT(*) AS insiden FROM insiden GROUP BY pelabuhan_id")
+    nama = sql_df(kon, "SELECT id AS pelabuhan_id, nama AS pelabuhan FROM pelabuhan")
+    df = singgah.merge(insiden, on="pelabuhan_id", how="left").merge(nama, on="pelabuhan_id", how="left")
+    df["insiden"] = df["insiden"].fillna(0).astype(int)
+    df["pelabuhan"] = df["pelabuhan"].fillna(df["pelabuhan_id"])
+    df = df[df["singgah"] >= max(min_singgah, 1)]
+    if df.empty or n <= 0:
+        return pd.DataFrame(columns=kolom)
+    df["per_100"] = (100 * df["insiden"] / df["singgah"]).round(1)
+    df = df.sort_values(["per_100", "insiden", "pelabuhan"], ascending=[False, False, True], kind="mergesort")
+    return df.head(n).reset_index(drop=True)[kolom]
