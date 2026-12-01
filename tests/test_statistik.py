@@ -50,3 +50,28 @@ def test_rute_tersibuk_seri_diurut_muatan_dan_komoditas_utama(tmp_path):
     assert r["pelayaran"].tolist() == [3, 2]
     assert r.loc[0, "komoditas_utama"] == "semen" and r.loc[0, "muatan"] == 60
     assert r.loc[1, "komoditas_utama"] == "nikel" and r.loc[1, "muatan"] == 1000
+
+
+def test_insiden_per_kuartal_total_sama_dengan_csv(kon):
+    ins = basis_data.muat_tabel("insiden")
+    q = statistik.insiden_per_kuartal(kon)
+    assert q["total"].sum() == len(ins)
+    assert (q[statistik.URUTAN_TINGKAT].sum(axis=1) <= q["total"]).all()
+    assert q["hari_tertahan"].sum() == pd.to_numeric(ins["hari_tertahan"]).sum()
+    assert q["kuartal"].is_unique
+
+
+def test_insiden_per_kuartal_isi_kuartal_kosong(tmp_path):
+    def ubah(nama, df):
+        if nama == "insiden":
+            df = df.head(3).copy()
+            df["tanggal"] = ["2024-01-10", "2024-08-02", "2024-08-30"]
+            df["tingkat"] = ["Tinggi", "sedang", "sedang"]
+            df["hari_tertahan"] = ["4", "1", "2"]
+            return df
+        return None
+    q = statistik.insiden_per_kuartal(_koneksi_kecil(tmp_path, ubah))
+    assert q["kuartal"].tolist() == ["2024Q1", "2024Q2", "2024Q3"]
+    assert q["tinggi"].tolist() == [1, 0, 0]          # huruf besar disamakan
+    assert q["sedang"].tolist() == [0, 0, 2]
+    assert q["hari_tertahan"].tolist() == [4, 0, 3]

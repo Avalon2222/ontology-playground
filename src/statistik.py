@@ -38,3 +38,31 @@ def rute_tersibuk(kon: sqlite3.Connection, n: int = 10) -> pd.DataFrame:
     g = g.sort_values(["pelayaran", "muatan", "asal", "tujuan"], ascending=[False, False, True, True], kind="mergesort")
     g["muatan"] = g["muatan"].astype(int)
     return g.head(n).reset_index(drop=True)[kolom]
+
+
+URUTAN_TINGKAT = ["rendah", "sedang", "tinggi"]
+
+
+def insiden_per_kuartal(kon: sqlite3.Connection) -> pd.DataFrame:
+    """Jumlah insiden per kuartal, dipecah menurut tingkat (rendah/sedang/tinggi), plus total hari kapal tertahan.
+
+    Kuartal tanpa insiden tetap muncul dengan 0 supaya tren tidak melompat. Insiden tanpa tanggal dilewati.
+    """
+    kolom = ["kuartal", *URUTAN_TINGKAT, "total", "hari_tertahan"]
+    df = sql_df(kon, "SELECT tanggal, tingkat, hari_tertahan FROM insiden")
+    df["tanggal"] = pd.to_datetime(df["tanggal"], errors="coerce")
+    df = df.dropna(subset=["tanggal"])
+    if df.empty:
+        return pd.DataFrame(columns=kolom)
+    df["kuartal"] = df["tanggal"].dt.to_period("Q")
+    df["tingkat"] = df["tingkat"].fillna("").astype(str).str.strip().str.lower()
+    df["hari_tertahan"] = pd.to_numeric(df["hari_tertahan"], errors="coerce").fillna(0)
+    semua = pd.period_range(df["kuartal"].min(), df["kuartal"].max(), freq="Q")
+    hitung = df.pivot_table(index="kuartal", columns="tingkat", values="hari_tertahan", aggfunc="size", fill_value=0)
+    hitung = hitung.reindex(index=semua, columns=URUTAN_TINGKAT, fill_value=0)
+    hasil = hitung.copy()
+    # Tingkat di luar tiga nilai baku tetap masuk total, supaya jumlahnya sama dengan banyaknya insiden.
+    hasil["total"] = df.groupby("kuartal").size().reindex(semua, fill_value=0)
+    hasil["hari_tertahan"] = df.groupby("kuartal")["hari_tertahan"].sum().reindex(semua, fill_value=0).astype(int)
+    hasil.index = hasil.index.astype(str)
+    return hasil.rename_axis("kuartal").reset_index()[kolom]
