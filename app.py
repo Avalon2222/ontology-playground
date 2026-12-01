@@ -594,6 +594,18 @@ with tab_data:
             "muatan": st.column_config.NumberColumn("Total muatan", format="%d"),
             "komoditas_utama": "Komoditas utama"})
         st.caption("Dihitung per pasangan pelabuhan asal → tujuan. Rute seri diurutkan menurut total muatan.")
+    with st.expander("⚠️ Tren insiden per kuartal"):
+        tren = statistik.insiden_per_kuartal(kon)
+        if tren.empty:
+            st.caption("Belum ada insiden bertanggal.")
+        else:
+            fig = px.bar(tren.melt("kuartal", statistik.URUTAN_TINGKAT, var_name="Tingkat", value_name="Insiden"),
+                         x="kuartal", y="Insiden", color="Tingkat",
+                         color_discrete_map={"rendah": "#94a3b8", "sedang": "#f59e0b", "tinggi": "#dc2626"},
+                         category_orders={"Tingkat": statistik.URUTAN_TINGKAT}, title="Insiden per kuartal menurut tingkat")
+            fig.update_layout(xaxis_title=None, legend_title=None, height=340, margin=dict(l=10, r=10, t=50, b=10))
+            st.plotly_chart(fig, width="stretch")
+            st.caption(f"Total {angka(int(tren['hari_tertahan'].sum()))} hari kapal tertahan akibat insiden.")
     st.markdown("**Unduh**")
     kol_unduh = st.columns(4)
     for i, nama in enumerate(list(TIPE_OBJEK) + basis_data.TABEL_PENGHUBUNG):
