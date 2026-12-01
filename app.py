@@ -614,6 +614,16 @@ with tab_data:
                                                        min_value=0, max_value=float(max(rawan["per_100"].max(), 1)) if not rawan.empty else 1.0)})
         st.caption("Singgahan = pelayaran yang berangkat dari atau tiba di pelabuhan itu. Pelabuhan dengan kurang dari "
                    "10 singgahan tidak ditampilkan supaya satu insiden tidak membuat rasionya melonjak.")
+    with st.expander("🛠️ Apakah kapal tua lebih sering bermasalah?"):
+        umur = statistik.insiden_per_umur_kapal(kon, tahun_acuan=pd.Timestamp.today().year)
+        if not umur.empty:
+            fig = px.bar(umur, x="kelompok_umur", y="per_kapal", text="per_kapal", custom_data=["kapal", "insiden"],
+                         color_discrete_sequence=["#f59e0b"], title="Rata-rata insiden per kapal menurut umur kapal")
+            fig.update_traces(texttemplate="%{text:.2f}", textposition="outside", cliponaxis=False,
+                              hovertemplate="%{x}<br>%{customdata[0]} kapal, %{customdata[1]} insiden<extra></extra>")
+            fig.update_layout(xaxis_title=None, yaxis_title="insiden per kapal", height=320, margin=dict(l=10, r=10, t=50, b=10))
+            st.plotly_chart(fig, width="stretch")
+            st.caption("Data kapal dan insiden di sini sintetis; generatornya memang membuat kapal tua lebih sering terkena insiden.")
     st.markdown("**Unduh**")
     kol_unduh = st.columns(4)
     for i, nama in enumerate(list(TIPE_OBJEK) + basis_data.TABEL_PENGHUBUNG):

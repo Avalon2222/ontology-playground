@@ -100,3 +100,27 @@ def test_rasio_insiden_pelabuhan_data_asli(kon):
     r = statistik.rasio_insiden_pelabuhan(kon, min_singgah=10, n=5)
     assert len(r) == 5 and (r["singgah"] >= 10).all()
     assert r["per_100"].is_monotonic_decreasing
+
+
+def test_insiden_per_umur_kapal_kelompok_dan_rata_rata(tmp_path):
+    def ubah(nama, df):
+        if nama == "kapal":
+            df = df.head(4).copy()
+            df["tahun_dibangun"] = ["2020", "2018", "2001", ""]
+            return df
+        if nama == "insiden":
+            ids = basis_data.muat_tabel("kapal").head(4)["id"].tolist()
+            df = df.head(3).copy()
+            df["kapal_id"] = [ids[2], ids[2], ids[0]]
+            return df
+        return None
+    r = statistik.insiden_per_umur_kapal(_koneksi_kecil(tmp_path, ubah), tahun_acuan=2025)
+    assert r["kelompok_umur"].tolist() == ["0–9 th", "20–29 th"]
+    assert r["kapal"].tolist() == [2, 1]                     # kapal tanpa tahun dilewati
+    assert r["per_kapal"].tolist() == [0.5, 2.0]
+
+
+def test_insiden_per_umur_kapal_data_asli(kon):
+    r = statistik.insiden_per_umur_kapal(kon, tahun_acuan=2026)
+    assert r["kapal"].sum() == len(basis_data.muat_tabel("kapal"))
+    assert r["insiden"].sum() == len(basis_data.muat_tabel("insiden"))

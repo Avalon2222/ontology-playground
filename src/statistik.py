@@ -93,3 +93,26 @@ def rasio_insiden_pelabuhan(kon: sqlite3.Connection, min_singgah: int = 10, n: i
     df["per_100"] = (100 * df["insiden"] / df["singgah"]).round(1)
     df = df.sort_values(["per_100", "insiden", "pelabuhan"], ascending=[False, False, True], kind="mergesort")
     return df.head(n).reset_index(drop=True)[kolom]
+
+
+def insiden_per_umur_kapal(kon: sqlite3.Connection, tahun_acuan: int, lebar: int = 10) -> pd.DataFrame:
+    """Rata-rata insiden per kapal menurut kelompok umur (0-9, 10-19, ... tahun), untuk menguji
+    dugaan "kapal tua lebih sering bermasalah". Kapal tanpa tahun dibangun dilewati.
+    """
+    kolom = ["kelompok_umur", "kapal", "insiden", "per_kapal"]
+    df = sql_df(kon, """
+        SELECT k.id, k.tahun_dibangun, COUNT(i.id) AS insiden
+        FROM kapal k LEFT JOIN insiden i ON i.kapal_id = k.id
+        GROUP BY k.id, k.tahun_dibangun
+    """)
+    df["tahun_dibangun"] = pd.to_numeric(df["tahun_dibangun"], errors="coerce")
+    df = df.dropna(subset=["tahun_dibangun"])
+    if df.empty or lebar <= 0:
+        return pd.DataFrame(columns=kolom)
+    umur = (tahun_acuan - df["tahun_dibangun"]).clip(lower=0)
+    bawah = (umur // lebar * lebar).astype(int)
+    df["kelompok_umur"] = bawah.astype(str) + "–" + (bawah + lebar - 1).astype(str) + " th"
+    df["_urut"] = bawah
+    g = df.groupby(["_urut", "kelompok_umur"]).agg(kapal=("id", "size"), insiden=("insiden", "sum")).reset_index()
+    g["per_kapal"] = (g["insiden"] / g["kapal"]).round(2)
+    return g.sort_values("_urut").reset_index(drop=True)[kolom]
