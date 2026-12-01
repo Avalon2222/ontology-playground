@@ -125,6 +125,7 @@ with st.sidebar:
         else:
             st.download_button("⬇️ Unduh jejak audit (CSV)", aksi.audit_ke_csv(st.session_state["audit"]),
                                "jejak_audit.csv", "text/csv", key="unduh_audit", width="stretch")
+            st.caption(" · ".join(f"**{label}** {n}× ({o} objek)" for label, n, o in aksi.ringkas_audit(st.session_state["audit"])))
         for c in reversed(st.session_state["audit"][-20:]):
             st.caption(f"{c.waktu:%H:%M:%S} · **{aksi.DEFINISI_AKSI[c.aksi].label}** → {TIPE_OBJEK[c.tipe].ikon} {c.judul} · "
                        + ", ".join(f"{k}={v}" for k, v in c.parameter.items()))

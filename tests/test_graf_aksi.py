@@ -278,3 +278,14 @@ def test_urut_prioritas_tinggi_dulu_lalu_terbaru():
         return aksi.CatatanAudit(datetime(2026, 1, 1, jam), "tandai_pemeriksaan", "kapal", id_, id_, {"prioritas": prio})
     pantau = [c("A", "rendah", 9), c("B", "tinggi", 8), c("C", "sedang", 7), c("D", "tinggi", 10), c("E", "?", 11)]
     assert [x.id_objek for x in aksi.urut_prioritas(pantau)] == ["D", "B", "C", "A", "E"]
+
+
+def test_ringkas_audit_hitung_per_aksi_dan_objek_berbeda():
+    audit = []
+    aksi.jalankan(audit, "tambah_catatan", "kapal", "KPL-001", "A", {"catatan": "x"}, datetime(2026, 1, 1))
+    aksi.jalankan(audit, "tambah_catatan", "kapal", "KPL-001", "A", {"catatan": "y"}, datetime(2026, 1, 2))
+    aksi.jalankan(audit, "tambah_catatan", "pelabuhan", "IDJKT", "Priok", {"catatan": "z"}, datetime(2026, 1, 3))
+    aksi.jalankan(audit, "tandai_pemeriksaan", "kapal", "KPL-002", "B", {"prioritas": "tinggi", "alasan": "b"}, datetime(2026, 1, 4))
+    r = aksi.ringkas_audit(audit)
+    assert r == [("Tambah catatan analis", 3, 2), ("Tandai untuk pemeriksaan", 1, 1)]
+    assert aksi.ringkas_audit([]) == []
