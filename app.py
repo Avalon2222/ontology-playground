@@ -21,7 +21,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import aksi, basis_data, graf, kueri, ontologi
+from src import aksi, basis_data, graf, kueri, ontologi, statistik
 from src.ontologi import TIPE_OBJEK, TIPE_TAUTAN
 
 # ----------------------------------------------------------------------------
@@ -586,6 +586,14 @@ with tab_data:
         tampil = sendiri.assign(tipe=sendiri["tipe"].map(lambda t: f"{TIPE_OBJEK[t].ikon} {TIPE_OBJEK[t].label}"))
         st.dataframe(tampil, hide_index=True, width="stretch",
                      column_config={"tipe": "Tipe", "objek": "Objek", "terisolasi": "Tanpa tautan", "contoh": "Contoh id"})
+    st.markdown("**Angka penting jaringan pelayaran**")
+    with st.expander("🚢 Rute tersibuk", expanded=True):
+        rute = statistik.rute_tersibuk(kon, n=10)
+        st.dataframe(rute, hide_index=True, width="stretch", column_config={
+            "asal": "Asal", "tujuan": "Tujuan", "pelayaran": "Pelayaran",
+            "muatan": st.column_config.NumberColumn("Total muatan", format="%d"),
+            "komoditas_utama": "Komoditas utama"})
+        st.caption("Dihitung per pasangan pelabuhan asal → tujuan. Rute seri diurutkan menurut total muatan.")
     st.markdown("**Unduh**")
     kol_unduh = st.columns(4)
     for i, nama in enumerate(list(TIPE_OBJEK) + basis_data.TABEL_PENGHUBUNG):
