@@ -123,3 +123,12 @@ def test_laporan_markdown_menyebut_masalah(tmp_path):
 
     teks = laporan.laporan_markdown(_koneksi_kecil(tmp_path, ubah))
     assert "1 dari 13 pemeriksaan perlu perhatian:" in teks and "- Hari tertahan negatif: 1" in teks
+
+
+def test_teks_bagikan_lengkap_dan_dipotong(kon):
+    teks = laporan.teks_bagikan(kon)
+    assert teks.startswith(f"Ontology Playground: {len(TIPE_OBJEK)} tipe objek, ")
+    assert "Rute tersibuk: " in teks and " pelayaran)." in teks
+    assert teks.endswith("#ontologi #data") and len(teks) <= 280
+    pendek = laporan.teks_bagikan(kon, batas=50)
+    assert len(pendek) <= 50 and pendek.endswith("…")

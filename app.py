@@ -604,6 +604,9 @@ with tab_data:
             "kosong_persen": st.column_config.ProgressColumn("Sel kosong", format="%.1f%%", min_value=0, max_value=100)})
     st.download_button("📝 Unduh laporan Markdown", laporan.laporan_markdown(kon).encode("utf-8"), "laporan_ontology_playground.md",
                        "text/markdown", help="Objek dan tautan per tipe, rute tersibuk, insiden per tingkat, dan hasil cek kualitas.")
+    with st.expander("📣 Teks ringkas untuk dibagikan"):
+        st.caption("Satu paragraf (maks. 280 karakter) tentang ukuran ontologi dan rute tersibuk. Salin dari kotak di bawah.")
+        st.code(laporan.teks_bagikan(kon), language=None)
     st.markdown("**Angka penting jaringan pelayaran**")
     with st.expander("🚢 Rute tersibuk", expanded=True):
         rute = statistik.rute_tersibuk(kon, n=10)
