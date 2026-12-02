@@ -69,3 +69,25 @@ def test_cek_kualitas_pasangan_ganda(tmp_path):
 
     hasil = _idx(laporan.cek_kualitas(_koneksi_kecil(tmp_path, ubah), tahun_acuan=2026))
     assert hasil.loc["Pasangan ganda di tabel penghubung", "nilai"] == "2"
+
+
+def test_kamus_kolom_mencakup_semua_properti(kon):
+    kamus = laporan.kamus_kolom(kon)
+    assert list(kamus.columns) == ["tabel", "kolom", "label", "tipe", "terisi_persen", "contoh"]
+    assert set(kamus["tabel"]) == set(TIPE_OBJEK)
+    assert len(kamus) == sum(len(t.properti) for t in TIPE_OBJEK.values())
+    assert kamus["terisi_persen"].between(0, 100).all()
+    priok = kamus[(kamus["tabel"] == "pelabuhan") & (kamus["kolom"] == "id")].iloc[0]
+    assert priok["terisi_persen"] == 100.0 and priok["contoh"] != ""
+
+
+def test_kamus_kolom_terisi_persen_turun_bila_kosong(tmp_path):
+    def ubah(nama, df):
+        if nama == "kapal":
+            df.loc[: len(df) // 2 - 1, "alias"] = ""
+            return df
+        return None
+
+    kamus = laporan.kamus_kolom(_koneksi_kecil(tmp_path, ubah))
+    alias = kamus[(kamus["tabel"] == "kapal") & (kamus["kolom"] == "alias")].iloc[0]
+    assert 40 <= alias["terisi_persen"] <= 60

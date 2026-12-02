@@ -77,3 +77,19 @@ def cek_kualitas(kon: sqlite3.Connection, tahun_acuan: int | None = None) -> pd.
     negatif = int((tertahan < 0).sum())
     catat("Hari tertahan negatif", negatif, negatif > 0)
     return pd.DataFrame(baris, columns=["pemeriksaan", "nilai", "status"])
+
+
+def kamus_kolom(kon: sqlite3.Connection) -> pd.DataFrame:
+    """Kamus kolom semua tipe objek: tabel, kolom, label, tipe properti, persen terisi, dan satu contoh nilai."""
+    baris = []
+    for t in TIPE_OBJEK.values():
+        df = basis_data.semua_objek(kon, t.id)
+        for p in t.properti:
+            if p.nama not in df.columns:
+                continue
+            isi = df[p.nama].astype(str).str.strip()
+            terisi = isi.ne("") & isi.ne("None") & isi.ne("nan")
+            contoh = str(df.loc[terisi, p.nama].iloc[0]) if terisi.any() else ""
+            baris.append({"tabel": t.id, "kolom": p.nama, "label": p.label, "tipe": p.tipe,
+                          "terisi_persen": round(float(terisi.mean() * 100), 1) if len(df) else 0.0, "contoh": contoh})
+    return pd.DataFrame(baris, columns=["tabel", "kolom", "label", "tipe", "terisi_persen", "contoh"])
