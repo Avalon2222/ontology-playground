@@ -91,3 +91,14 @@ def test_kamus_kolom_terisi_persen_turun_bila_kosong(tmp_path):
     kamus = laporan.kamus_kolom(_koneksi_kecil(tmp_path, ubah))
     alias = kamus[(kamus["tabel"] == "kapal") & (kamus["kolom"] == "alias")].iloc[0]
     assert 40 <= alias["terisi_persen"] <= 60
+
+
+def test_ringkasan_tabel(kon):
+    ringkas = laporan.ringkasan_tabel(kon).set_index("tabel")
+    assert set(ringkas.index) == set(TIPE_OBJEK) | set(basis_data.TABEL_PENGHUBUNG)
+    assert ringkas.loc["pelayaran", "baris"] == 520 and ringkas.loc["pelayaran", "jenis"] == "objek"
+    assert ringkas.loc["pelayaran", "asal"] == "sintetis" and ringkas.loc["provinsi", "asal"] == "nyata"
+    assert (ringkas.loc[basis_data.TABEL_PENGHUBUNG, "jenis"] == "penghubung").all()
+    assert ringkas["kosong_persen"].between(0, 100).all()
+    # induk_id perusahaan sering kosong, jadi tabel perusahaan tidak boleh 0 % kosong
+    assert ringkas.loc["perusahaan", "kosong_persen"] > 0

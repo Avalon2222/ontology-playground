@@ -597,6 +597,11 @@ with tab_data:
         st.dataframe(laporan.kamus_kolom(kon), hide_index=True, width="stretch", column_config={
             "tabel": "Tabel", "kolom": "Kolom", "label": "Label", "tipe": "Tipe", "contoh": "Contoh",
             "terisi_persen": st.column_config.ProgressColumn("Terisi", format="%.0f%%", min_value=0, max_value=100)})
+    with st.expander("📊 Ukuran tiap tabel"):
+        st.caption("Jumlah baris dan kolom per tabel, serta persen sel kosong. Tabel penghubung menyimpan pasangan id untuk tautan N:N.")
+        st.dataframe(laporan.ringkasan_tabel(kon), hide_index=True, width="stretch", column_config={
+            "tabel": "Tabel", "jenis": "Jenis", "asal": "Asal", "baris": "Baris", "kolom": "Kolom",
+            "kosong_persen": st.column_config.ProgressColumn("Sel kosong", format="%.1f%%", min_value=0, max_value=100)})
     st.markdown("**Angka penting jaringan pelayaran**")
     with st.expander("🚢 Rute tersibuk", expanded=True):
         rute = statistik.rute_tersibuk(kon, n=10)
