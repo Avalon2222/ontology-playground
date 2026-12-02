@@ -102,3 +102,24 @@ def test_ringkasan_tabel(kon):
     assert ringkas["kosong_persen"].between(0, 100).all()
     # induk_id perusahaan sering kosong, jadi tabel perusahaan tidak boleh 0 % kosong
     assert ringkas.loc["perusahaan", "kosong_persen"] > 0
+
+
+def test_laporan_markdown_lengkap(kon):
+    teks = laporan.laporan_markdown(kon)
+    assert teks.startswith("# Ontology Playground: ringkasan data")
+    assert f"**{len(TIPE_OBJEK)} tipe objek**" in teks and "## Objek per tipe" in teks
+    assert "| 🚢 Kapal | sintetis | 63 |" in teks
+    assert "## Tautan per tipe" in teks and "## Rute tersibuk" in teks
+    assert "| rendah | 26 |" in teks and "| tinggi | 15 |" in teks
+    assert "Semua 13 pemeriksaan lolos." in teks
+
+
+def test_laporan_markdown_menyebut_masalah(tmp_path):
+    def ubah(nama, df):
+        if nama == "insiden":
+            df.loc[0, "hari_tertahan"] = "-1"
+            return df
+        return None
+
+    teks = laporan.laporan_markdown(_koneksi_kecil(tmp_path, ubah))
+    assert "1 dari 13 pemeriksaan perlu perhatian:" in teks and "- Hari tertahan negatif: 1" in teks

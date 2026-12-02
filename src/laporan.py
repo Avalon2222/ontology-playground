@@ -106,3 +106,35 @@ def ringkasan_tabel(kon: sqlite3.Connection) -> pd.DataFrame:
         baris.append({"tabel": nama, "jenis": "objek" if objek else "penghubung", "asal": objek.asal if objek else "-",
                       "baris": len(df), "kolom": len(df.columns), "kosong_persen": round(kosong, 1)})
     return pd.DataFrame(baris, columns=["tabel", "jenis", "asal", "baris", "kolom", "kosong_persen"])
+
+
+def laporan_markdown(kon: sqlite3.Connection, n_rute: int = 5) -> str:
+    """Laporan Markdown: objek per tipe, tautan, rute tersibuk, insiden per tingkat, dan hasil cek kualitas."""
+    objek, tautan = basis_data.hitung_objek(kon), basis_data.hitung_tautan(kon)
+    baris = ["# Ontology Playground: ringkasan data", "",
+             f"**{len(TIPE_OBJEK)} tipe objek** dengan **{sum(objek.values()):,}** objek dan **{len(TIPE_TAUTAN)} tipe tautan** "
+             f"dengan **{sum(tautan.values()):,}** tautan.", "",
+             "## Objek per tipe", "", "| Tipe | Asal | Objek |", "|---|---|---|"]
+    baris += [f"| {t.ikon} {t.label} | {t.asal} | {objek[t.id]:,} |" for t in TIPE_OBJEK.values()]
+    baris += ["", "## Tautan per tipe", "", "| Tautan | Dari → ke | Pasangan |", "|---|---|---|"]
+    baris += [f"| {l.label} | {TIPE_OBJEK[l.sumber].label} → {TIPE_OBJEK[l.tujuan].label} | {tautan[l.id]:,} |" for l in TIPE_TAUTAN.values()]
+    rute = statistik.rute_tersibuk(kon, n=n_rute)
+    if not rute.empty:
+        baris += ["", "## Rute tersibuk", "", "| Asal | Tujuan | Pelayaran | Muatan |", "|---|---|---|---|"]
+        baris += [f"| {r.asal} | {r.tujuan} | {r.pelayaran} | {int(r.muatan):,} |" for r in rute.itertuples()]
+    ins = sql_df(kon, "SELECT tingkat, COUNT(*) AS n FROM insiden GROUP BY tingkat")
+    if not ins.empty:
+        per_tingkat = ins.set_index("tingkat")["n"].reindex(statistik.URUTAN_TINGKAT, fill_value=0)
+        baris += ["", "## Insiden per tingkat", "", "| Tingkat | Insiden |", "|---|---|"]
+        baris += [f"| {t} | {int(n)} |" for t, n in per_tingkat.items()]
+    kualitas = cek_kualitas(kon)
+    perhatian = kualitas[kualitas["status"] == "perhatian"]
+    baris += ["", "## Kualitas data", ""]
+    if perhatian.empty:
+        baris.append(f"Semua {len(kualitas)} pemeriksaan lolos.")
+    else:
+        baris += [f"{len(perhatian)} dari {len(kualitas)} pemeriksaan perlu perhatian:", ""]
+        baris += [f"- {p.pemeriksaan}: {p.nilai}" for p in perhatian.itertuples()]
+    baris += ["", "_Data provinsi, pelabuhan, komoditas, dan operator pelabuhan nyata; kapal, pelayaran, dan insiden sintetis. "
+              "Dibuat dengan Ontology Playground._"]
+    return "\n".join(baris)
