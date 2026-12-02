@@ -138,3 +138,18 @@ def laporan_markdown(kon: sqlite3.Connection, n_rute: int = 5) -> str:
     baris += ["", "_Data provinsi, pelabuhan, komoditas, dan operator pelabuhan nyata; kapal, pelayaran, dan insiden sintetis. "
               "Dibuat dengan Ontology Playground._"]
     return "\n".join(baris)
+
+
+def teks_bagikan(kon: sqlite3.Connection, batas: int = 280) -> str:
+    """Satu paragraf pendek (maks. `batas` karakter) tentang ukuran ontologi dan rute tersibuk, siap ditempel ke media sosial."""
+    objek, tautan = basis_data.hitung_objek(kon), basis_data.hitung_tautan(kon)
+    teks = (f"Ontology Playground: {len(TIPE_OBJEK)} tipe objek, {sum(objek.values()):,} objek, "
+            f"{sum(tautan.values()):,} tautan antar pelabuhan, kapal, komoditas, dan perusahaan.")
+    rute = statistik.rute_tersibuk(kon, n=1)
+    if not rute.empty:
+        r = rute.iloc[0]
+        teks += f" Rute tersibuk: {r['asal']} → {r['tujuan']} ({int(r['pelayaran'])} pelayaran)."
+    teks += " #ontologi #data"
+    if len(teks) > batas:
+        teks = teks[: batas - 1].rstrip() + "…"
+    return teks
