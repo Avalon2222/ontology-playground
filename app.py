@@ -592,6 +592,11 @@ with tab_data:
                    "kategori di luar daftar, pasangan ganda. Baris berstatus *perhatian* perlu dicek sebelum angkanya dikutip.")
         st.dataframe(laporan.cek_kualitas(kon), hide_index=True, width="stretch",
                      column_config={"pemeriksaan": "Pemeriksaan", "nilai": "Nilai", "status": "Status"})
+    with st.expander("📖 Kamus kolom"):
+        st.caption("Semua properti tiap tipe objek: tipe properti menurut ontologi, persen baris yang terisi, dan satu contoh nilai.")
+        st.dataframe(laporan.kamus_kolom(kon), hide_index=True, width="stretch", column_config={
+            "tabel": "Tabel", "kolom": "Kolom", "label": "Label", "tipe": "Tipe", "contoh": "Contoh",
+            "terisi_persen": st.column_config.ProgressColumn("Terisi", format="%.0f%%", min_value=0, max_value=100)})
     st.markdown("**Angka penting jaringan pelayaran**")
     with st.expander("🚢 Rute tersibuk", expanded=True):
         rute = statistik.rute_tersibuk(kon, n=10)
