@@ -93,3 +93,16 @@ def kamus_kolom(kon: sqlite3.Connection) -> pd.DataFrame:
             baris.append({"tabel": t.id, "kolom": p.nama, "label": p.label, "tipe": p.tipe,
                           "terisi_persen": round(float(terisi.mean() * 100), 1) if len(df) else 0.0, "contoh": contoh})
     return pd.DataFrame(baris, columns=["tabel", "kolom", "label", "tipe", "terisi_persen", "contoh"])
+
+
+def ringkasan_tabel(kon: sqlite3.Connection) -> pd.DataFrame:
+    """Ukuran setiap tabel: jenis (objek/penghubung), asal data, jumlah baris dan kolom, persen sel kosong."""
+    baris = []
+    for nama in list(TIPE_OBJEK) + basis_data.TABEL_PENGHUBUNG:
+        df = sql_df(kon, f"SELECT * FROM {nama}")
+        isi = df.astype(str).apply(lambda s: s.str.strip())
+        kosong = float(((isi == "") | (isi == "None") | (isi == "nan")).to_numpy().mean() * 100) if df.size else 0.0
+        objek = TIPE_OBJEK.get(nama)
+        baris.append({"tabel": nama, "jenis": "objek" if objek else "penghubung", "asal": objek.asal if objek else "-",
+                      "baris": len(df), "kolom": len(df.columns), "kosong_persen": round(kosong, 1)})
+    return pd.DataFrame(baris, columns=["tabel", "jenis", "asal", "baris", "kolom", "kosong_persen"])
