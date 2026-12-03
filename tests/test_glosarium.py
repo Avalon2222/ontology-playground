@@ -53,3 +53,17 @@ def test_tidak_ada_hasil():
 def test_normalkan():
     assert glosarium.normalkan("  Café   Ünik ") == "cafe unik"
     assert glosarium.normalkan(None) == ""
+
+
+def test_glosarium_markdown():
+    md = glosarium.glosarium_markdown(CONTOH, judul="Uji")
+    baris = md.strip().split("\n")
+    assert baris[0] == "# Uji"
+    assert baris[2:] == [f"- **{k}**: {CONTOH[k]}" for k in ["Alfa", "Beta", "Café", "Gamma"]]
+    assert md.endswith("\n")
+
+
+def test_glosarium_markdown_bawaan_memuat_semua_istilah():
+    md = glosarium.glosarium_markdown()
+    assert md.startswith("# Glosarium istilah")
+    assert md.count("\n- **") == len(glosarium.GLOSARIUM)

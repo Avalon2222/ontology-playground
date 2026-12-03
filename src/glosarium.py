@@ -73,3 +73,11 @@ def cari_istilah(kueri: str, glosarium: Mapping[str, str] | None = None) -> list
     di_nama = [kv for kv in urut if k in normalkan(kv[0])]
     di_arti = [kv for kv in urut if k not in normalkan(kv[0]) and k in normalkan(kv[1])]
     return di_nama + di_arti
+
+
+def glosarium_markdown(glosarium: Mapping[str, str] | None = None, judul: str = "Glosarium istilah") -> str:
+    """Seluruh glosarium sebagai Markdown (urut abjad), siap diunduh atau ditempel ke catatan."""
+    baris = [f"# {judul}", ""]
+    for istilah, arti in cari_istilah("", glosarium):
+        baris.append(f"- **{istilah}**: {arti}")
+    return "\n".join(baris) + "\n"
