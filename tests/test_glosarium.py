@@ -67,3 +67,20 @@ def test_glosarium_markdown_bawaan_memuat_semua_istilah():
     md = glosarium.glosarium_markdown()
     assert md.startswith("# Glosarium istilah")
     assert md.count("\n- **") == len(glosarium.GLOSARIUM)
+
+
+def test_istilah_dari_ontologi_mencakup_semua_tipe():
+    from src.ontologi import TIPE_OBJEK
+
+    hasil = glosarium.istilah_dari_ontologi(TIPE_OBJEK)
+    assert len(hasil) == len(TIPE_OBJEK)
+    for t in TIPE_OBJEK.values():
+        assert f"{t.label} (tipe objek)" in hasil
+    assert all(arti.endswith(".") for arti in hasil.values())
+
+
+def test_istilah_dari_ontologi_merapikan_deskripsi():
+    from types import SimpleNamespace as Ns
+
+    tipe = {"a": Ns(label="Smelter", deskripsi="  Pabrik   pengolah bijih "), "b": Ns(label="Kosong", deskripsi="")}
+    assert glosarium.istilah_dari_ontologi(tipe) == {"Smelter (tipe objek)": "Pabrik pengolah bijih."}
