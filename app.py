@@ -21,7 +21,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import aksi, basis_data, glosarium, graf, kueri, laporan, ontologi, statistik
+from src import aksi, basis_data, glosarium, graf, kueri, laporan, ontologi, statistik, tautan
 from src.ontologi import TIPE_OBJEK, TIPE_TAUTAN
 
 # ----------------------------------------------------------------------------
@@ -72,6 +72,14 @@ TOTAL_OBJEK, TOTAL_TAUTAN = sum(JUMLAH_OBJEK.values()), sum(JUMLAH_TAUTAN.values
 # ----------------------------------------------------------------------------
 # 2. STATE SESI
 # ----------------------------------------------------------------------------
+# APA: objek awal bisa dibuka langsung dari URL (?objek=kapal:KPL-057), sekali per sesi. MENGAPA: satu objek bisa
+# dibagikan lewat tautan. Objek yang tidak ada di basis data diabaikan.
+if "objek" not in st.session_state:
+    objek_url = tautan.baca_objek(st.query_params.to_dict(), "objek", list(TIPE_OBJEK))
+    data_url = basis_data.ambil_objek(kon, *objek_url) if objek_url else None
+    if data_url:
+        st.session_state["objek"] = (objek_url[0], str(data_url["id"]))
+        st.session_state["tipe_jelajah"] = objek_url[0]
 st.session_state.setdefault("objek", ("pelabuhan", "IDBPN"))   # (tipe, id) yang sedang dibuka
 st.session_state.setdefault("riwayat", [])                      # breadcrumb navigasi
 st.session_state.setdefault("audit", [])                        # jejak aksi (src/aksi.py)
