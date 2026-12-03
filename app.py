@@ -21,7 +21,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import aksi, basis_data, graf, kueri, laporan, ontologi, statistik
+from src import aksi, basis_data, glosarium, graf, kueri, laporan, ontologi, statistik
 from src.ontologi import TIPE_OBJEK, TIPE_TAUTAN
 
 # ----------------------------------------------------------------------------
@@ -658,6 +658,15 @@ with tab_data:
 
 # ---- 6.7 HOW IT WORKS --------------------------------------------------------
 with tab_cara:
+    # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
+    with st.expander("📖 Glosarium istilah"):
+        kueri_istilah = st.text_input("Cari istilah", placeholder="contoh: ontologi", key="cari_istilah")
+        hasil_istilah = glosarium.cari_istilah(kueri_istilah)
+        if not hasil_istilah:
+            st.caption("Istilah tidak ditemukan. Coba kata lain.")
+        for istilah, arti in hasil_istilah:
+            st.markdown(f"**{istilah}**: {arti}")
+
     st.subheader("Cara kerja")
     st.graphviz_chart(
         'digraph alur { rankdir=LR; bgcolor="transparent"; node [shape=box style="rounded,filled" fillcolor="#141b2d" fontcolor="#e6edf3" '
