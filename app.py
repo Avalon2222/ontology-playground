@@ -717,3 +717,10 @@ with tab_cara:
         "Smelter —terletak di→ Provinsi) di `src/ontologi.py`, (3) jalankan `pytest`. Tab Objects, Graph, Ask, dan SQL otomatis mengenalnya, "
         "termasuk pertanyaan seperti *smelter di Sulawesi Tengah*."
     )
+
+# APA: objek yang sedang dibuka ditulis ke URL di akhir setiap putaran. MENGAPA: alamat halaman bisa disalin untuk
+# membagikan objek itu; objek bawaan tidak ditulis supaya tautan tetap pendek.
+tipe_url, id_url = st.session_state["objek"]
+tautan.terapkan(st.query_params, tautan.buat_params({"objek": f"{tipe_url}:{id_url}"}, {"objek": "pelabuhan:IDBPN"}),
+                ["objek"])
+st.sidebar.caption("🔗 Objek yang sedang dibuka tersimpan di alamat halaman. Salin URL untuk membagikannya.")
