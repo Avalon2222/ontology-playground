@@ -81,3 +81,17 @@ def glosarium_markdown(glosarium: Mapping[str, str] | None = None, judul: str = 
     for istilah, arti in cari_istilah("", glosarium):
         baris.append(f"- **{istilah}**: {arti}")
     return "\n".join(baris) + "\n"
+
+
+def istilah_dari_ontologi(tipe_objek: Mapping[str, object]) -> dict[str, str]:
+    """Setiap tipe objek di ontologi sebagai entri glosarium: "Kapal (tipe objek)" -> deskripsinya.
+
+    Diambil langsung dari definisi di src/ontologi.py, jadi tipe baru otomatis ikut masuk glosarium.
+    """
+    hasil: dict[str, str] = {}
+    for t in tipe_objek.values():
+        arti = " ".join(str(getattr(t, "deskripsi", "") or "").split())
+        if not arti:
+            continue
+        hasil[f"{t.label} (tipe objek)"] = arti if arti.endswith(".") else arti + "."
+    return hasil

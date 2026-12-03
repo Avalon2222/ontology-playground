@@ -669,12 +669,14 @@ with tab_cara:
     # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
     with st.expander("📖 Glosarium istilah"):
         kueri_istilah = st.text_input("Cari istilah", placeholder="contoh: ontologi", key="cari_istilah")
-        hasil_istilah = glosarium.cari_istilah(kueri_istilah)
+        # Tipe objek dari src/ontologi.py ikut masuk glosarium, jadi tipe baru otomatis terjelaskan.
+        isi_glosarium = {**glosarium.GLOSARIUM, **glosarium.istilah_dari_ontologi(TIPE_OBJEK)}
+        hasil_istilah = glosarium.cari_istilah(kueri_istilah, isi_glosarium)
         if not hasil_istilah:
             st.caption("Istilah tidak ditemukan. Coba kata lain.")
         for istilah, arti in hasil_istilah:
             st.markdown(f"**{istilah}**: {arti}")
-        st.download_button("⬇️ Unduh glosarium (.md)", glosarium.glosarium_markdown(), "glosarium.md", "text/markdown",
+        st.download_button("⬇️ Unduh glosarium (.md)", glosarium.glosarium_markdown(isi_glosarium), "glosarium.md", "text/markdown",
                            key="unduh_glosarium")
 
     st.subheader("Cara kerja")
