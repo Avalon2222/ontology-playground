@@ -394,7 +394,10 @@ with tab_graf:
     kg1, kg2 = st.columns([3.2, 1])
     with kg1:
         fig = graf.gambar_graf(g, graf.kunci(tipe_akar, id_akar))
-        ev = aksesibel.tampilkan_grafik(st, "g1", fig, width="stretch", key="graf_plot", on_select="rerun", selection_mode="points")
+        ev = aksesibel.tampilkan_grafik(st, "g1", fig, width="stretch", key="graf_plot", on_select="rerun",
+                                        selection_mode="points",
+                                        deskripsi=graf.deskripsi_graf(g, graf.kunci(tipe_akar, id_akar)),
+                                        data=graf.tabel_sisi(g))
         titik = ev.selection.points if ev and ev.selection else []
         if g.number_of_nodes() >= graf.BATAS_SIMPUL:
             st.caption(f"Graf dipotong pada {graf.BATAS_SIMPUL} simpul supaya tetap terbaca. Kurangi kedalaman atau matikan beberapa tautan.")

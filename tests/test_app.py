@@ -30,5 +30,5 @@ def test_setiap_grafik_punya_ringkasan_teks(app):
 
 def test_ringkasan_tidak_kosong(app):
     for teks in ringkasan(app):
-        assert teks.startswith("♿ Grafik ")
+        assert teks.startswith("♿ Graf")
         assert len(teks) > len("♿ Grafik batang.")
