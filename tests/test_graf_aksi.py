@@ -2,6 +2,7 @@
 
 from datetime import datetime
 
+import networkx as nx
 import pytest
 
 from src import aksi, basis_data, graf
@@ -289,3 +290,30 @@ def test_ringkas_audit_hitung_per_aksi_dan_objek_berbeda():
     r = aksi.ringkas_audit(audit)
     assert r == [("Tambah catatan analis", 3, 2), ("Tandai untuk pemeriksaan", 1, 1)]
     assert aksi.ringkas_audit([]) == []
+
+
+def test_deskripsi_graf_sebut_ukuran_isi_dan_akar(kon):
+    g = graf.subgraf(kon, "kapal", "KPL-001", kedalaman=1)
+    teks = graf.deskripsi_graf(g, "kapal:KPL-001")
+    assert teks.startswith(f"Graf {g.number_of_nodes()} simpul dan {g.number_of_edges()} tautan di sekitar MV Celebes Sentosa 8.")
+    assert "Isinya " in teks
+    assert graf.deskripsi_graf(nx.Graph()) == "Graf kosong: belum ada objek yang bisa digambar."
+
+
+def test_deskripsi_graf_tanpa_akar_sebut_simpul_tersibuk():
+    g = nx.Graph()
+    g.add_node("kapal:A", tipe="kapal", id="A", nama="Kapal A")
+    for i in range(3):
+        g.add_node(f"kapal:B{i}", tipe="kapal", id=f"B{i}", nama=f"Kapal B{i}")
+        g.add_edge("kapal:A", f"kapal:B{i}", tautan="x", label="terkait")
+    assert graf.deskripsi_graf(g).endswith("Paling terhubung: Kapal A (3 tetangga).")
+
+
+def test_tabel_sisi_stabil_dan_pakai_nama(kon):
+    g = graf.subgraf(kon, "kapal", "KPL-001", kedalaman=1)
+    tabel = graf.tabel_sisi(g)
+    assert list(tabel.columns) == ["tipe_dari", "dari", "tautan", "tipe_ke", "ke"]
+    assert len(tabel) == g.number_of_edges()
+    assert "MV Celebes Sentosa 8" in set(tabel["dari"]) | set(tabel["ke"])
+    assert tabel.equals(graf.tabel_sisi(g.copy()))
+    assert graf.tabel_sisi(nx.Graph()).empty

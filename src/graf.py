@@ -169,6 +169,41 @@ def simpul_terhubung(g: nx.Graph, n: int = 5, kecuali: str | None = None) -> pd.
     return df.sort_values(["tetangga", "nama"], ascending=[False, True], kind="mergesort").head(n).reset_index(drop=True)
 
 
+def tabel_sisi(g: nx.Graph) -> pd.DataFrame:
+    """Daftar tautan di graf (dari, tautan, ke) untuk diunduh sebagai CSV.
+
+    Koordinat tata letak spring tidak bermakna di luar gambar, jadi yang diunduh adalah relasinya.
+    Diurutkan supaya isi berkas sama setiap kali graf yang sama diunduh.
+    """
+    kolom = ["tipe_dari", "dari", "tautan", "tipe_ke", "ke"]
+    baris = []
+    for a, b, d in g.edges(data=True):
+        da, db = g.nodes[a], g.nodes[b]
+        baris.append({"tipe_dari": TIPE_OBJEK[da["tipe"]].label, "dari": judul_simpul(da),
+                      "tautan": d.get("label") or d.get("tautan", ""),
+                      "tipe_ke": TIPE_OBJEK[db["tipe"]].label, "ke": judul_simpul(db)})
+    return pd.DataFrame(baris, columns=kolom).sort_values(kolom, kind="mergesort").reset_index(drop=True)
+
+
+def deskripsi_graf(g: nx.Graph, akar: str | None = None) -> str:
+    """Ringkasan graf dalam satu paragraf untuk pembaca layar: ukuran, isi per tipe, simpul tersibuk."""
+    if g.number_of_nodes() == 0:
+        return "Graf kosong: belum ada objek yang bisa digambar."
+    kalimat = f"Graf {g.number_of_nodes()} simpul dan {g.number_of_edges()} tautan"
+    if akar in g:
+        kalimat += f" di sekitar {judul_simpul(g.nodes[akar])}"
+    hitung: dict[str, int] = {}
+    for _, d in g.nodes(data=True):
+        hitung[d["tipe"]] = hitung.get(d["tipe"], 0) + 1
+    isi = ", ".join(f"{n} {TIPE_OBJEK[t].label.lower()}"
+                    for t, n in sorted(hitung.items(), key=lambda x: (-x[1], TIPE_OBJEK[x[0]].label)))
+    kalimat += f". Isinya {isi}."
+    tersibuk = simpul_terhubung(g, 1, kecuali=akar)
+    if not tersibuk.empty and tersibuk.loc[0, "tetangga"] > 0:
+        kalimat += f" Paling terhubung: {tersibuk.loc[0, 'nama']} ({tersibuk.loc[0, 'tetangga']} tetangga)."
+    return kalimat
+
+
 def jalur_dari_akar(g: nx.Graph, akar: str, tujuan: str) -> str | None:
     """Jalur terpendek dari akar ke simpul tujuan sebagai kalimat: "A —dimiliki oleh→ B —memiliki→ C".
 
