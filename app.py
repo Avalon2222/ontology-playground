@@ -21,7 +21,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import aksi, basis_data, glosarium, graf, kueri, laporan, ontologi, statistik, tautan
+from src import aksesibel, aksi, basis_data, glosarium, graf, kueri, laporan, ontologi, statistik, tautan
 from src.ontologi import TIPE_OBJEK, TIPE_TAUTAN
 
 # ----------------------------------------------------------------------------
@@ -394,7 +394,7 @@ with tab_graf:
     kg1, kg2 = st.columns([3.2, 1])
     with kg1:
         fig = graf.gambar_graf(g, graf.kunci(tipe_akar, id_akar))
-        ev = st.plotly_chart(fig, width="stretch", key="graf_plot", on_select="rerun", selection_mode="points")
+        ev = aksesibel.tampilkan_grafik(st, "g1", fig, width="stretch", key="graf_plot", on_select="rerun", selection_mode="points")
         titik = ev.selection.points if ev and ev.selection else []
         if g.number_of_nodes() >= graf.BATAS_SIMPUL:
             st.caption(f"Graf dipotong pada {graf.BATAS_SIMPUL} simpul supaya tetap terbaca. Kurangi kedalaman atau matikan beberapa tautan.")
@@ -478,7 +478,7 @@ with tab_tanya:
             fig = px.bar(df.head(10), x="jumlah", y=t.kolom_judul, orientation="h", color_discrete_sequence=[t.warna],
                          labels={"jumlah": f"jumlah {TIPE_OBJEK[r.tipe_ukur].label_jamak.lower()}", t.kolom_judul: ""})
             fig.update_layout(yaxis=dict(autorange="reversed"))
-            st.plotly_chart(rapikan(fig, 320), width="stretch", key=f"{key}_bar")
+            aksesibel.tampilkan_grafik(st, f"g2_{key}", rapikan(fig, 320), width="stretch", key=f"{key}_bar")
         tampil = kolom_tampil(r.tipe_target, df)
         if "jumlah" in df.columns:
             tampil.insert(1, "Jumlah", df["jumlah"].values)
@@ -633,7 +633,7 @@ with tab_data:
                          color_discrete_map={"rendah": "#94a3b8", "sedang": "#f59e0b", "tinggi": "#dc2626"},
                          category_orders={"Tingkat": statistik.URUTAN_TINGKAT}, title="Insiden per kuartal menurut tingkat")
             fig.update_layout(xaxis_title=None, legend_title=None, height=340, margin=dict(l=10, r=10, t=50, b=10))
-            st.plotly_chart(fig, width="stretch")
+            aksesibel.tampilkan_grafik(st, "g3", fig, width="stretch")
             st.caption(f"Total {angka(int(tren['hari_tertahan'].sum()))} hari kapal tertahan akibat insiden.")
     with st.expander("⚓ Pelabuhan dengan insiden terbanyak per 100 singgahan"):
         rawan = statistik.rasio_insiden_pelabuhan(kon, min_singgah=10, n=10)
@@ -651,7 +651,7 @@ with tab_data:
             fig.update_traces(texttemplate="%{text:.2f}", textposition="outside", cliponaxis=False,
                               hovertemplate="%{x}<br>%{customdata[0]} kapal, %{customdata[1]} insiden<extra></extra>")
             fig.update_layout(xaxis_title=None, yaxis_title="insiden per kapal", height=320, margin=dict(l=10, r=10, t=50, b=10))
-            st.plotly_chart(fig, width="stretch")
+            aksesibel.tampilkan_grafik(st, "g4", fig, width="stretch")
             st.caption("Data kapal dan insiden di sini sintetis; generatornya memang membuat kapal tua lebih sering terkena insiden.")
     st.markdown("**Unduh**")
     kol_unduh = st.columns(4)
