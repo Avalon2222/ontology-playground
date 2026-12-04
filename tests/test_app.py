@@ -1,0 +1,34 @@
+"""Smoke test aplikasi: berjalan tanpa error dan setiap grafik punya ringkasan teks."""
+from pathlib import Path
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+APP = str(Path(__file__).resolve().parents[1] / "app.py")
+
+
+@pytest.fixture(scope="module")
+def app():
+    at = AppTest.from_file(APP, default_timeout=180)
+    at.run()
+    return at
+
+
+def ringkasan(at) -> list[str]:
+    return [c.value for c in at.caption if c.value.startswith("♿")]
+
+
+def test_app_jalan_tanpa_error(app):
+    assert not app.exception, [e.value for e in app.exception]
+
+
+def test_setiap_grafik_punya_ringkasan_teks(app):
+    jumlah_grafik = len(app.get("plotly_chart"))
+    assert jumlah_grafik > 0
+    assert len(ringkasan(app)) == jumlah_grafik
+
+
+def test_ringkasan_tidak_kosong(app):
+    for teks in ringkasan(app):
+        assert teks.startswith("♿ Grafik ")
+        assert len(teks) > len("♿ Grafik batang.")
