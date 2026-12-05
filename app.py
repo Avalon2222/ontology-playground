@@ -21,7 +21,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import aksesibel, aksi, basis_data, glosarium, graf, kueri, laporan, ontologi, statistik, tautan
+from src import aksesibel, aksi, basis_data, glosarium, graf, kesegaran, kueri, laporan, ontologi, statistik, tautan
 from src.ontologi import TIPE_OBJEK, TIPE_TAUTAN
 
 # ----------------------------------------------------------------------------
@@ -279,6 +279,15 @@ def belajar(teks: str) -> None:
         with st.expander("🎓 Learning mode: apa yang terjadi di sini?", expanded=True):
             st.markdown(teks)
 
+
+# APA: tanggal terakhir tiap dataset + umurnya, ringkasannya tampil di sidebar.
+# MENGAPA: pembaca langsung tahu seberapa baru data yang dilihat, dan pipeline pembaruan
+# yang macet cepat terlihat.
+KESEGARAN = [
+    kesegaran.ringkas_dataset("Pelayaran (data contoh)", basis_data.semua_objek(kon, "pelayaran")["berangkat"], "statis"),
+    kesegaran.ringkas_dataset("Insiden (data contoh)", basis_data.semua_objek(kon, "insiden")["tanggal"], "statis"),
+]
+st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
 
 # ----------------------------------------------------------------------------
 # 6. TAB
