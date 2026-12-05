@@ -32,3 +32,9 @@ def test_ringkasan_tidak_kosong(app):
     for teks in ringkasan(app):
         assert teks.startswith("♿ Graf")
         assert len(teks) > len("♿ Grafik batang.")
+
+
+def test_sidebar_tampilkan_kesegaran_data(app):
+    lencana = [c.value for c in app.sidebar.caption if c.value.startswith("🕒")]
+    assert len(lencana) == 1
+    assert " · " in lencana[0]
