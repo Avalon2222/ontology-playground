@@ -131,6 +131,11 @@ ditelusuri alasannya.
 
 Rincian, alasan, dan keterbatasan ada di [`data/SUMBER_DATA.md`](data/SUMBER_DATA.md).
 
+Lencana 🕒 di sidebar menampilkan tanggal terbaru di data pelayaran, dan tab **How it works** punya tabel
+**Cakupan & kesegaran data** (rentang tanggal, jumlah baris, umur, status) per dataset. Karena data perusahaan,
+kapal, pelayaran, dan insiden dibangun sekali dengan seed tetap, statusnya *arsip tetap*, bukan data yang diperbarui
+berkala. Sebagian pelayaran sengaja berjadwal beberapa hari ke depan, jadi umurnya tertulis *dijadwalkan*.
+
 ## Contoh pertanyaan yang dipahami
 
 - *Kapal apa saja yang dimiliki Nusantara Bulk Carriers?*
@@ -153,6 +158,7 @@ ontology-playground/
 │   ├── basis_data.py         # CSV -> SQLite, pencarian, tetangga, SQL aman, cek integritas
 │   ├── kueri.py              # pertanyaan -> himpunan objek -> SQL -> kalimat jawaban
 │   ├── graf.py               # subgraf BFS, gambar Plotly
+│   ├── kesegaran.py          # tanggal terakhir, umur, dan status kesegaran tiap dataset
 │   └── aksi.py               # aksi ala Foundry + jejak audit
 ├── scripts/
 │   ├── bangun_data.py        # referensi nyata + generator sintetis (seed tetap)
