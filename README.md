@@ -64,6 +64,8 @@ diterjemahkan menjadi SQL yang benar dan bisa dibaca.
 ![Object view](docs/screenshots/02_objects.png)
 ![Tanya ontologi](docs/screenshots/04_ask.png)
 
+**💡 Tips per tab.** Setiap tab menampilkan satu tips singkat tentang apa yang bisa dicoba di sana, bergiliran setiap hari (WIB) sehingga pengunjung yang kembali tetap menemukan hal baru. Semua tips terkumpul di expander **💡 Semua tips** di tab **🛠️ How it works**, dan tipsnya bisa disembunyikan lewat toggle **💡 Tips per tab** di sidebar. Daftarnya ada di `src/panduan.py` dan diperiksa otomatis oleh tes (setiap tab punya tips, tidak ada yang terlalu panjang atau ganda).
+
 ## Cara menjalankan
 
 ```bash
@@ -159,6 +161,7 @@ ontology-playground/
 │   ├── kueri.py              # pertanyaan -> himpunan objek -> SQL -> kalimat jawaban
 │   ├── graf.py               # subgraf BFS, gambar Plotly
 │   ├── kesegaran.py          # tanggal terakhir, umur, dan status kesegaran tiap dataset
+│   ├── panduan.py            # tips singkat per tab yang bergilir setiap hari
 │   └── aksi.py               # aksi ala Foundry + jejak audit
 ├── scripts/
 │   ├── bangun_data.py        # referensi nyata + generator sintetis (seed tetap)
