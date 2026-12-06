@@ -21,7 +21,9 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import aksesibel, aksi, basis_data, glosarium, graf, kesegaran, kueri, laporan, ontologi, statistik, tautan
+from src import (
+    aksesibel, aksi, basis_data, glosarium, graf, kesegaran, kueri, laporan, ontologi, panduan, statistik, tautan,
+)
 from src.ontologi import TIPE_OBJEK, TIPE_TAUTAN
 
 # ----------------------------------------------------------------------------
@@ -288,15 +290,26 @@ KESEGARAN = [
     kesegaran.ringkas_dataset("Insiden (data contoh)", basis_data.semua_objek(kon, "insiden")["tanggal"], "statis"),
 ]
 st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
+tampil_tips = st.sidebar.toggle("💡 Tips per tab", value=True,
+                                 help="Satu tips singkat di atas setiap tab, berganti setiap hari.")
+
+
+def tampilkan_tip(label: str) -> None:
+    """Satu tips singkat di atas tab, berganti setiap hari (lihat src/panduan.py)."""
+    tip = panduan.tip_hari_ini(label) if tampil_tips else None
+    if tip:
+        st.caption(panduan.teks_tip(tip))
+
 
 # ----------------------------------------------------------------------------
 # 6. TAB
 # ----------------------------------------------------------------------------
-tab_onto, tab_objek, tab_graf, tab_tanya, tab_sql, tab_data, tab_cara = st.tabs(
-    ["🧭 Ontology", "🔎 Objects", "🕸️ Graph", "💬 Ask", "🧪 SQL", "📋 Data & Sources", "🛠️ How it works"])
+LABEL_TAB = ["🧭 Ontology", "🔎 Objects", "🕸️ Graph", "💬 Ask", "🧪 SQL", "📋 Data & Sources", "🛠️ How it works"]
+tab_onto, tab_objek, tab_graf, tab_tanya, tab_sql, tab_data, tab_cara = st.tabs(LABEL_TAB)
 
 # ---- 6.1 ONTOLOGY ------------------------------------------------------------
 with tab_onto:
+    tampilkan_tip(LABEL_TAB[0])
     st.subheader("Skema ontologi")
     st.caption("Kotak = tipe objek (object type), panah = tipe tautan (link type). Setiap tabel di SQLite diberi makna di `src/ontologi.py`.")
     kol_a, kol_b = st.columns([2.2, 1])
@@ -337,6 +350,7 @@ with tab_onto:
 
 # ---- 6.2 OBJECTS -------------------------------------------------------------
 with tab_objek:
+    tampilkan_tip(LABEL_TAB[1])
     kol_kiri, kol_kanan = st.columns([1, 1.45])
     with kol_kiri:
         st.subheader("Jelajah objek")
@@ -383,6 +397,7 @@ with tab_objek:
 
 # ---- 6.3 GRAPH ---------------------------------------------------------------
 with tab_graf:
+    tampilkan_tip(LABEL_TAB[2])
     st.subheader("Graf hubungan")
     akar = st.session_state["graf_akar"] or st.session_state["objek"]
     kol1, kol2, kol3, kol4 = st.columns([1, 1.6, 0.8, 1.6])
@@ -444,6 +459,7 @@ with tab_graf:
 
 # ---- 6.4 ASK -----------------------------------------------------------------
 with tab_tanya:
+    tampilkan_tip(LABEL_TAB[3])
     st.subheader("Tanya ontologi")
     st.caption("Tanpa model bahasa: pertanyaan dipecah menjadi tipe objek target, objek yang disebut, lalu jalur tautan di skema, "
                "dan disusun menjadi SQL yang bisa kamu baca. Coba contoh di bawah atau ketik sendiri.")
@@ -533,6 +549,7 @@ with tab_tanya:
 
 # ---- 6.5 SQL -----------------------------------------------------------------
 with tab_sql:
+    tampilkan_tip(LABEL_TAB[4])
     st.subheader("Konsol SQL (read-only)")
     ks1, ks2 = st.columns([1.6, 1])
     with ks1:
@@ -582,6 +599,7 @@ with tab_sql:
 
 # ---- 6.6 DATA & SOURCES ------------------------------------------------------
 with tab_data:
+    tampilkan_tip(LABEL_TAB[5])
     st.subheader("Data & sumber")
     st.markdown(
         "| Data | Asal | Keterangan |\n|---|---|---|\n"
@@ -678,6 +696,7 @@ with tab_data:
 
 # ---- 6.7 HOW IT WORKS --------------------------------------------------------
 with tab_cara:
+    tampilkan_tip(LABEL_TAB[6])
     # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
     with st.expander("📅 Cakupan & kesegaran data"):
         st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
