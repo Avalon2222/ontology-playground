@@ -22,7 +22,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from src import (
-    aksesibel, aksi, basis_data, glosarium, graf, kesegaran, kueri, laporan, ontologi, panduan, statistik, tautan,
+    aksesibel, aksi, basis_data, glosarium, graf, kesegaran, kueri, laporan, mulai_cepat, ontologi, panduan, statistik, tautan,
 )
 from src.ontologi import TIPE_OBJEK, TIPE_TAUTAN
 
@@ -305,6 +305,10 @@ def tampilkan_tip(label: str) -> None:
 # 6. TAB
 # ----------------------------------------------------------------------------
 LABEL_TAB = ["🧭 Ontology", "🔎 Objects", "🕸️ Graph", "💬 Ask", "🧪 SQL", "📋 Data & Sources", "🛠️ How it works"]
+# APA: tiga langkah pertama untuk pengunjung baru (lihat src/mulai_cepat.py). MENGAPA: aplikasi ini punya
+# banyak tab; pengunjung yang baru datang langsung tahu harus mulai dari mana.
+with st.expander(mulai_cepat.JUDUL, expanded=False):
+    st.markdown(mulai_cepat.teks_mulai(LABEL_TAB))
 tab_onto, tab_objek, tab_graf, tab_tanya, tab_sql, tab_data, tab_cara = st.tabs(LABEL_TAB)
 
 # ---- 6.1 ONTOLOGY ------------------------------------------------------------
