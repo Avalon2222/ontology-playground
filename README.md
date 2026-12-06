@@ -48,6 +48,16 @@ sebagai tanya-jawab), dan **action dengan jejak audit**. Bagian paling menarik a
 bahasa, cukup skema ontologi dan BFS, pertanyaan seperti *"kapal berbendera asing mana yang mengangkut nikel"* sudah bisa
 diterjemahkan menjadi SQL yang benar dan bisa dibaca.
 
+## 🚀 Mulai dari sini
+
+**Bagaimana data mentah diubah menjadi objek dan tautan yang bisa ditanya?** Buka aplikasinya, lalu coba tiga langkah ini:
+
+1. **🧭 Ontology**: Lihat diagram tipe objek dan tipe tautan, lalu pilih satu tipe untuk melihat propertinya.
+2. **🔎 Objects**: Cari satu objek lewat nama, alias, atau id, lalu buka objek itu di Graph.
+3. **💬 Ask**: Ajukan pertanyaan dari contoh yang tersedia, lalu buka langkah kueri di balik jawabannya.
+
+Langkah yang sama juga tampil di aplikasi, di expander **🚀 Mulai dari sini** di atas deretan tab.
+
 ## Fitur
 
 | Tab | Isi |
