@@ -38,3 +38,23 @@ def test_sidebar_tampilkan_kesegaran_data(app):
     lencana = [c.value for c in app.sidebar.caption if c.value.startswith("🕒")]
     assert len(lencana) == 1
     assert " · " in lencana[0]
+
+
+def tips_di(blok) -> list[str]:
+    return [c.value for c in blok.caption if c.value.startswith("💡")]
+
+
+def test_setiap_tab_punya_tips_hari_ini(app):
+    from src import panduan
+    tab_utama = [t for t in app.tabs if panduan.tips_untuk(t.label)]
+    assert len(tab_utama) >= 4
+    for tab in tab_utama:
+        assert tips_di(tab) == [panduan.teks_tip(panduan.tip_hari_ini(tab.label))], tab.label
+
+
+def test_tips_bisa_dimatikan(app):
+    # sengaja tes terakhir: mengubah fixture app yang dipakai bersama
+    saklar = next(t for t in app.sidebar.toggle if t.label == "💡 Tips per tab")
+    saklar.set_value(False).run()
+    assert not app.exception
+    assert tips_di(app) == []
