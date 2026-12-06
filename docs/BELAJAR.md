@@ -181,3 +181,29 @@ yang bisa dikutip dan mana yang hanya ilustrasi.
 
 Aturan yang dijaga: `app.py` tidak pernah menulis nama tabel; modul logika tidak pernah memanggil Streamlit. Dengan begitu
 semua logika bisa diuji dengan `pytest` tanpa browser.
+
+## 9. Tips yang bergilir tanpa angka acak
+
+Tips di atas setiap tab (`src/panduan.py`) berganti setiap hari, tetapi tidak memakai `random`. Indeksnya dihitung dari
+tanggal:
+
+```python
+geser = sum(map(ord, kunci_halaman(halaman)))       # setiap tab punya geseran sendiri
+tip = daftar[(tanggal.toordinal() + geser) % len(daftar)]
+```
+
+`toordinal()` mengubah tanggal menjadi bilangan bulat yang naik satu setiap hari, dan sisa bagi (`%`) membuatnya
+berputar di dalam daftar. Hasilnya **deterministik**: tanggal yang sama selalu memberi tips yang sama, jadi tips tidak
+melompat setiap kali Streamlit menjalankan ulang skrip, dan tes bisa memastikan semua tips akan muncul dalam
+`len(daftar)` hari berturut-turut. Geseran per tab mencegah semua tab menampilkan tips nomor sama di hari yang sama.
+
+Dua detail kecil yang mudah terlewat:
+
+- **Zona waktu.** Server Streamlit Cloud berjalan dalam UTC. Tanpa `ZoneInfo("Asia/Jakarta")`, tips akan berganti pukul
+  07.00 WIB, bukan tengah malam.
+- **Kunci tanpa emoji.** Label tab seperti `"🕸️ Graph"` diubah dulu menjadi `"graph"` oleh `kunci_halaman()`, sehingga
+  ikon tab bisa diganti tanpa menyentuh daftar tips. Emoji bendera dan *variation selector* (`U+FE0F`) bukan huruf
+  atau angka, jadi cukup dibuang dari depan sampai bertemu karakter pertama yang `isalnum()`.
+
+Latihan: tambahkan tips ketiga untuk tab **🧪 SQL**, lalu jalankan `pytest tests/test_panduan.py`. Coba juga tulis
+tips sepanjang 200 karakter dan lihat tes mana yang gagal.
