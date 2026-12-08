@@ -85,3 +85,11 @@ def test_cara_mengutip_tampil_dengan_sumber_lengkap(app):
     assert kode[0] == sitasi.sitasi_proyek("APA", sitasi.hari_ini())
     assert kode[1] == sitasi.sitasi_sumber("APA", sitasi.hari_ini())
     assert len(ekspander[0].dataframe[0].value) == len(sitasi.SUMBER)
+
+
+def test_kutipan_bisa_diunduh_sebagai_bib(app):
+    from src import sitasi
+    ekspander = [e for e in app.expander if e.label == sitasi.JUDUL][0]
+    tombol = ekspander.download_button
+    assert len(tombol) == 1
+    assert tombol[0].label == "⬇️ Unduh semua kutipan (.bib)"
