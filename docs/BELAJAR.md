@@ -207,3 +207,19 @@ Dua detail kecil yang mudah terlewat:
 
 Latihan: tambahkan tips ketiga untuk tab **🧪 SQL**, lalu jalankan `pytest tests/test_panduan.py`. Coba juga tulis
 tips sepanjang 200 karakter dan lihat tes mana yang gagal.
+
+## 10. Mengutip data dengan benar
+
+Aplikasi ini memakai data nyata (BPS, UN/LOCODE) dan data sintetis. Siapa pun yang memakai angkanya perlu tahu
+mana yang mana dan dari mana asalnya. Karena itu ada `src/sitasi.py`:
+
+- `PROYEK` dan `SUMBER` menyimpan metadata di satu tempat: judul, penerbit, tautan, tahun, lisensi, dan jenis.
+- `apa_sumber` / `bibtex_sumber` mengubah metadata menjadi kutipan gaya APA dan entri BibTeX. Karakter khusus
+  LaTeX (`#`, `&`, `%`, `_`) di-*escape* oleh `escape_bibtex` agar berkas `.bib` tetap bisa dikompilasi.
+- `periksa_sumber` menolak kunci ganda, tautan tanpa `http(s)://`, dan tahun yang tidak masuk akal. Tesnya gagal
+  begitu ada sumber baru yang ditulis asal-asalan.
+- `teks_cff` menulis `CITATION.cff` (Citation File Format 1.2.0). GitHub membaca berkas ini dan menampilkan tombol
+  **Cite this repository**. Tes memastikan isi berkas selalu sama dengan keluaran fungsi, jadi metadata tidak
+  pernah tertinggal di dua tempat.
+
+Latihan: tambahkan gaya kutipan ketiga (misalnya IEEE) ke `GAYA`, lalu tulis tesnya lebih dulu.
