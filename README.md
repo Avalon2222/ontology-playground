@@ -194,6 +194,20 @@ ontology-playground/
 - Data nyata untuk pelayaran dari AIS (lihat [strait-watch](https://github.com/Avalon2222/strait-watch)), dengan tipe objek baru *Posisi*.
 - Aksi yang menulis ke basis data (SQLite di disk) dengan validasi dan undo.
 
+## 📚 Cara mengutip
+
+Kalau angka, grafik, atau kode dari proyek ini kamu pakai di tulisan, presentasi, atau laporan, kutip seperti ini (gaya APA):
+
+> Avalon2222. (2026). Ontology Playground [Perangkat lunak]. GitHub. https://github.com/Avalon2222/ontology-playground. Aplikasi web: https://ontology-playground.streamlit.app.
+
+Versi BibTeX, kutipan untuk setiap sumber data, dan tombol unduh `.bib` ada di aplikasi, bagian **📚 Cara mengutip** (satu tempat dengan glosarium). GitHub juga membaca [`CITATION.cff`](CITATION.cff), jadi tombol **Cite this repository** di sidebar repo langsung memberi format APA dan BibTeX.
+
+Yang paling penting tetap sumber aslinya. Sebutkan juga:
+
+- [Statistik penduduk dan produksi komoditas](https://www.bps.go.id/), Badan Pusat Statistik
+- [UN/LOCODE: Code List by Country and Territory](https://unece.org/trade/cefact/unlocode-code-list-country-and-territory), UNECE
+- [Data perdagangan laut sintetis (seed tetap)](https://github.com/Avalon2222/ontology-playground/blob/main/data/SUMBER_DATA.md), Avalon2222. Lisensi: MIT
+
 ## Lisensi
 
 Kode: MIT. Data referensi mengikuti sumber masing-masing (lihat `data/SUMBER_DATA.md`); data sintetis bebas dipakai.

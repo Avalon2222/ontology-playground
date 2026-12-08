@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this app, its code, or its numbers, please cite it as below and credit the original data sources listed in references."
+type: software
+title: "Ontology Playground"
+abstract: "Connect everything. Then ask it anything. Demo ontology ala Palantir Foundry pada data perdagangan laut Indonesia: pelabuhan, kapal, komoditas, dan perusahaan saling terhubung, bisa dijelajahi sebagai graf dan ditanyai dengan bahasa sehari-hari tanpa LLM. Python · SQLite · networkx · Streamlit"
+authors:
+  - alias: "Avalon2222"
+repository-code: "https://github.com/Avalon2222/ontology-playground"
+url: "https://ontology-playground.streamlit.app"
+license: MIT
+date-released: "2026-11-05"
+keywords:
+  - "data-modeling"
+  - "foundry"
+  - "graph-analytics"
+  - "indonesia"
+  - "knowledge-graph"
+  - "maritime"
+  - "natural-language-query"
+  - "networkx"
+references:
+  - type: data
+    title: "Statistik penduduk dan produksi komoditas"
+    authors:
+      - name: "Badan Pusat Statistik"
+    url: "https://www.bps.go.id/"
+  - type: data
+    title: "UN/LOCODE: Code List by Country and Territory"
+    authors:
+      - name: "UNECE"
+    url: "https://unece.org/trade/cefact/unlocode-code-list-country-and-territory"
+  - type: data
+    title: "Data perdagangan laut sintetis (seed tetap)"
+    authors:
+      - name: "Avalon2222"
+    url: "https://github.com/Avalon2222/ontology-playground/blob/main/data/SUMBER_DATA.md"
+    year: 2026
