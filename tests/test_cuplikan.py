@@ -193,3 +193,16 @@ def test_main_cek_tanpa_menulis_dan_tulis_cuplikan(tmp_path, monkeypatch, capsys
     assert cuplikan.main(["--cek"]) == 1
     keluaran = capsys.readouterr().out
     assert "1 berubah" in keluaran and "harga.csv: +1 baris" in keluaran
+
+
+def test_laporan_markdown_dan_nama_berkas():
+    lama = buat(**{"a.csv": berkas(10, ["x"], "aaa"), "b.csv": berkas(1, ["x"], "bbb")})
+    baru = buat(**{"a.csv": berkas(1250, ["x"], "aa2"), "b.csv": berkas(1, ["x"], "bbb")})
+    sekarang = datetime(2026, 12, 9, 14, 5, tzinfo=cuplikan.WIB)
+    teks = cuplikan.laporan_markdown(cuplikan.bandingkan(lama, baru), lama["dibuat"], "Contoh", sekarang)
+    assert teks.startswith("# Perubahan data Contoh\n")
+    assert "cuplikan 9 Des 2026 13:00 WIB, diperiksa 9 Des 2026 14:05 WIB" in teks
+    assert "| `a.csv` | ✏️ berubah | 10 | 1.250 | +1.240 | +1.240 baris |" in teks
+    assert "| `b.csv` | ✅ sama | 1 | 1 | +0 | tidak berubah |" in teks
+    assert teks.rstrip().endswith("`python -m src.cuplikan` setelah data baru diperiksa.")
+    assert cuplikan.nama_berkas_laporan(sekarang) == "perubahan_data_2026-12-09.md"
