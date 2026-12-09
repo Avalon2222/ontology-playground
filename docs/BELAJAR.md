@@ -223,3 +223,37 @@ mana yang mana dan dari mana asalnya. Karena itu ada `src/sitasi.py`:
   pernah tertinggal di dua tempat.
 
 Latihan: tambahkan gaya kutipan ketiga (misalnya IEEE) ke `GAYA`, lalu tulis tesnya lebih dulu.
+
+## 11. Mendeteksi data yang berubah diam-diam
+
+Berkas di `data/` bisa berubah tanpa ada yang sadar: skrip pembaruan jalan, kolom ditambah, atau baris terhapus.
+`src/cuplikan.py` menjawabnya dengan ide sederhana dari dunia *data engineering*: simpan **cuplikan** (snapshot)
+keadaan setiap berkas, lalu bandingkan dengan keadaan sekarang.
+
+Satu cuplikan per berkas hanya berisi empat hal:
+
+| Kunci    | Isi                                    | Gunanya                                   |
+|----------|----------------------------------------|-------------------------------------------|
+| `baris`  | jumlah baris data (tanpa header)       | tahu data bertambah/berkurang berapa      |
+| `kolom`  | daftar kolom atau kunci                | tahu skema berubah                        |
+| `ukuran` | ukuran berkas dalam byte               | pembanding kasar untuk berkas biner       |
+| `sidik`  | 12 huruf pertama SHA-256 dari isinya   | tahu isinya berubah walau baris dan kolom tetap |
+
+Kenapa pakai SHA-256, bukan menyimpan seluruh isi lama? Karena sidik itu kecil dan **deterministik**: isi yang
+sama selalu menghasilkan sidik yang sama, dan satu byte yang berubah menghasilkan sidik yang sama sekali berbeda.
+Itu cukup untuk menjawab "berubah atau tidak" tanpa menyimpan salinan data.
+
+`bandingkan(lama, baru)` lalu memetakan setiap nama berkas ke salah satu dari empat jenis: `baru`, `hilang`,
+`berubah`, `sama`. Perhatikan urutan hasilnya dibuat tetap (yang paling perlu dilihat lebih dulu, lalu abjad),
+supaya tabel di aplikasi tidak melompat-lompat setiap dimuat ulang.
+
+Coba sendiri:
+
+```bash
+python -m src.cuplikan --cek    # bandingkan tanpa menulis apa pun
+python -m src.cuplikan          # terima keadaan sekarang sebagai cuplikan baru
+```
+
+Tambahkan satu baris ke `data/insiden.csv`, jalankan `--cek` lagi, dan lihat berkas itu ditandai `✏️ berubah`
+dengan keterangan `+1 baris`. Pola yang sama (cuplikan kecil + perbandingan) dipakai alat seperti dbt, Great
+Expectations, dan pengecekan skema di pipeline data sungguhan.
