@@ -206,3 +206,10 @@ def test_laporan_markdown_dan_nama_berkas():
     assert "| `b.csv` | ✅ sama | 1 | 1 | +0 | tidak berubah |" in teks
     assert teks.rstrip().endswith("`python -m src.cuplikan` setelah data baru diperiksa.")
     assert cuplikan.nama_berkas_laporan(sekarang) == "perubahan_data_2026-12-09.md"
+
+
+def test_readme_menjelaskan_cuplikan_data():
+    readme = (cuplikan.AKAR / "README.md").read_text(encoding="utf-8")
+    bagian = readme.split("## 🔄 Apa yang berubah")[1].split("\n## ")[0]
+    assert "data/cuplikan_data.json" in bagian
+    assert "python -m src.cuplikan" in bagian and "--cek" in bagian

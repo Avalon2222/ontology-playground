@@ -194,6 +194,21 @@ ontology-playground/
 - Data nyata untuk pelayaran dari AIS (lihat [strait-watch](https://github.com/Avalon2222/strait-watch)), dengan tipe objek baru *Posisi*.
 - Aksi yang menulis ke basis data (SQLite di disk) dengan validasi dan undo.
 
+## 🔄 Apa yang berubah sejak cuplikan terakhir
+
+Berkas di `data/` bisa berubah tanpa terasa, apalagi yang diperbarui otomatis. `data/cuplikan_data.json`
+menyimpan cuplikan setiap berkas data pada satu titik waktu: jumlah baris, daftar kolom, ukuran, dan sidik
+SHA-256 isinya. Bagian **🔄 Apa yang berubah sejak cuplikan terakhir** di tab penjelasan membandingkan data
+yang sedang dipakai aplikasi dengan cuplikan itu, lalu menandai berkas yang baru, hilang, bertambah atau
+berkurang baris, dan kolom yang berubah.
+
+Setelah data baru diperiksa, perbarui cuplikannya:
+
+```bash
+python -m src.cuplikan          # tulis cuplikan baru
+python -m src.cuplikan --cek    # hanya tampilkan perbedaan (keluar 1 kalau ada yang berubah)
+```
+
 ## 📚 Cara mengutip
 
 Kalau angka, grafik, atau kode dari proyek ini kamu pakai di tulisan, presentasi, atau laporan, kutip seperti ini (gaya APA):
