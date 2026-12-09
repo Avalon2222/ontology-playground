@@ -310,6 +310,38 @@ def tabel_perubahan(perubahan: list[Perubahan]) -> list[dict]:
     ]
 
 
+def laporan_markdown(perubahan: list[Perubahan], dibuat: str | None, judul: str, sekarang: datetime | None = None) -> str:
+    """Laporan Markdown siap diunduh: ringkasan, lalu tabel per berkas (yang berubah lebih dulu)."""
+    baris = [
+        f"# Perubahan data {judul}",
+        "",
+        f"Dibandingkan dengan cuplikan {format_tanggal(dibuat)}, diperiksa {format_tanggal(waktu_wib(sekarang))}.",
+        "",
+        teks_ringkasan(perubahan, dibuat),
+        "",
+        "| Berkas | Status | Baris lama | Baris baru | Δ baris | Keterangan |",
+        "|---|---|---:|---:|---:|---|",
+    ]
+    for p in perubahan:
+        baris.append(
+            f"| `{p.nama}` | {LABEL_JENIS[p.jenis]} | {_angka(p.baris_lama)} | {_angka(p.baris_baru)} | "
+            f"{_angka(p.delta_baris, tanda=True)} | {p.keterangan} |"
+        )
+    baris += ["", "Perbarui cuplikan dengan `python -m src.cuplikan` setelah data baru diperiksa.", ""]
+    return "\n".join(baris)
+
+
+def _angka(n: int | None, tanda: bool = False) -> str:
+    if n is None:
+        return "-"
+    return (f"{n:+,}" if tanda else f"{n:,}").replace(",", ".")
+
+
+def nama_berkas_laporan(sekarang: datetime | None = None) -> str:
+    """``perubahan_data_2026-12-09.md`` menurut tanggal WIB."""
+    return f"perubahan_data_{waktu_wib(sekarang)[:10]}.md"
+
+
 def main(argv: list[str] | None = None) -> int:
     """``python -m src.cuplikan [--cek]``: tampilkan perbedaan, lalu tulis cuplikan baru kecuali ``--cek``."""
     argv = sys.argv[1:] if argv is None else argv

@@ -717,6 +717,9 @@ with tab_cara:
             pesan = st.warning if cuplikan.ada_perubahan(daftar_perubahan) else st.success
             pesan(cuplikan.teks_ringkasan(daftar_perubahan, cuplikan_lama.get("dibuat")))
             st.dataframe(pd.DataFrame(cuplikan.tabel_perubahan(daftar_perubahan)), hide_index=True, width="stretch")
+            st.download_button("⬇️ Unduh laporan perubahan (.md)",
+                               cuplikan.laporan_markdown(daftar_perubahan, cuplikan_lama.get("dibuat"), sitasi.PROYEK.judul),
+                               cuplikan.nama_berkas_laporan(), "text/markdown", key="unduh_perubahan")
 
     # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
     with st.expander(sitasi.JUDUL):

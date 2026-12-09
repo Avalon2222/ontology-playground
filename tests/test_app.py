@@ -107,3 +107,10 @@ def test_apa_yang_berubah_membandingkan_dengan_cuplikan(app):
     assert pesan[0].value == cuplikan.teks_ringkasan(hasil, tersimpan["dibuat"])
     assert len(blok.dataframe) == 1
     assert list(blok.dataframe[0].value["Berkas"]) == [p.nama for p in hasil]
+
+
+def test_laporan_perubahan_bisa_diunduh(app):
+    from src import cuplikan
+    blok = next(e for e in app.expander if e.label == cuplikan.JUDUL)
+    tombol = [b for b in blok.download_button if b.label == "⬇️ Unduh laporan perubahan (.md)"]
+    assert len(tombol) == 1
