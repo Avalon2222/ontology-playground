@@ -1,0 +1,172 @@
+{
+  "dibuat": "2026-12-09T13:18:39+07:00",
+  "berkas": {
+    "insiden.csv": {
+      "nama": "insiden.csv",
+      "ukuran": 7414,
+      "baris": 90,
+      "kolom": [
+        "id",
+        "kapal_id",
+        "pelabuhan_id",
+        "pelayaran_id",
+        "tanggal",
+        "jenis",
+        "tingkat",
+        "hari_tertahan"
+      ],
+      "sidik": "d08a8949aa1f"
+    },
+    "kapal.csv": {
+      "nama": "kapal.csv",
+      "ukuran": 5848,
+      "baris": 63,
+      "kolom": [
+        "id",
+        "nama",
+        "alias",
+        "jenis",
+        "bendera",
+        "dwt",
+        "panjang_m",
+        "tahun_dibangun",
+        "pemilik_id"
+      ],
+      "sidik": "6a7d13e41075"
+    },
+    "komoditas.csv": {
+      "nama": "komoditas.csv",
+      "ukuran": 1586,
+      "baris": 21,
+      "kolom": [
+        "id",
+        "nama",
+        "alias",
+        "kategori",
+        "hs_bab",
+        "moda",
+        "arah",
+        "satuan"
+      ],
+      "sidik": "4e2bc2ecbe56"
+    },
+    "komoditas_provinsi.csv": {
+      "nama": "komoditas_provinsi.csv",
+      "ukuran": 1106,
+      "baris": 69,
+      "kolom": [
+        "komoditas_id",
+        "provinsi_id",
+        "peringkat"
+      ],
+      "sidik": "b257a53bc407"
+    },
+    "pelabuhan.csv": {
+      "nama": "pelabuhan.csv",
+      "ukuran": 3424,
+      "baris": 42,
+      "kolom": [
+        "id",
+        "nama",
+        "alias",
+        "kota",
+        "negara",
+        "provinsi_id",
+        "operator_id",
+        "kelas",
+        "lat",
+        "lon"
+      ],
+      "sidik": "0cade1d723be"
+    },
+    "pelayaran.csv": {
+      "nama": "pelayaran.csv",
+      "ukuran": 46135,
+      "baris": 520,
+      "kolom": [
+        "id",
+        "kapal_id",
+        "asal_id",
+        "tujuan_id",
+        "komoditas_id",
+        "pengirim_id",
+        "berangkat",
+        "tiba",
+        "muatan",
+        "jarak_km",
+        "status"
+      ],
+      "sidik": "d12b99aa9eea"
+    },
+    "pelayaran_lengkap.csv": {
+      "nama": "pelayaran_lengkap.csv",
+      "ukuran": 109865,
+      "baris": 520,
+      "kolom": [
+        "id",
+        "berangkat",
+        "tiba",
+        "status",
+        "kapal",
+        "jenis_kapal",
+        "bendera",
+        "dwt",
+        "pemilik",
+        "asal",
+        "negara_asal",
+        "tujuan",
+        "negara_tujuan",
+        "komoditas",
+        "kategori_komoditas",
+        "pengirim",
+        "muatan",
+        "jarak_km"
+      ],
+      "sidik": "b589e3c6cdb5"
+    },
+    "perusahaan.csv": {
+      "nama": "perusahaan.csv",
+      "ukuran": 6354,
+      "baris": 37,
+      "kolom": [
+        "id",
+        "nama",
+        "alias",
+        "jenis",
+        "kepemilikan",
+        "negara",
+        "provinsi_id",
+        "induk_id",
+        "tahun_berdiri",
+        "deskripsi"
+      ],
+      "sidik": "b2e2eec8c836"
+    },
+    "perusahaan_komoditas.csv": {
+      "nama": "perusahaan_komoditas.csv",
+      "ukuran": 1027,
+      "baris": 54,
+      "kolom": [
+        "perusahaan_id",
+        "komoditas_id"
+      ],
+      "sidik": "cd19b89ad4d8"
+    },
+    "provinsi.csv": {
+      "nama": "provinsi.csv",
+      "ukuran": 2365,
+      "baris": 38,
+      "kolom": [
+        "id",
+        "nama",
+        "alias",
+        "pulau",
+        "ibu_kota",
+        "lat",
+        "lon",
+        "penduduk_juta"
+      ],
+      "sidik": "c258054de37c"
+    }
+  }
+}
