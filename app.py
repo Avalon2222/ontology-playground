@@ -726,6 +726,8 @@ with tab_cara:
                 st.dataframe(pd.DataFrame(pencarian.tabel_hasil(hasil_cari)), hide_index=True, width="stretch")
                 for cocokan in hasil_cari:
                     st.markdown(pencarian.contoh_markdown(cocokan, kata_cari))
+                st.download_button("⬇️ Unduh hasil pencarian (.csv)", pencarian.hasil_csv(hasil_cari),
+                                   pencarian.nama_berkas_hasil(kata_cari), "text/csv", key="unduh_hasil_cari")
     with st.expander(cuplikan.JUDUL):
         st.caption(cuplikan.PENGANTAR)
         cuplikan_lama = cuplikan.muat_cuplikan()

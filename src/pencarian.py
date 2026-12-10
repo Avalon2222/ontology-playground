@@ -190,11 +190,40 @@ def sorot(teks: str, kata: str) -> str:
     return re.sub(re.escape(kunci), lambda m: f"**{m.group(0)}**", teks, flags=re.IGNORECASE)
 
 
+def _satu_baris(teks: str) -> str:
+    """Sel multibaris atau berspasi tepi dirapatkan jadi satu baris supaya tidak merusak daftar Markdown."""
+    return " ".join(str(teks).split())
+
+
 def contoh_markdown(cocokan: Cocokan, kata: str) -> str:
     """Contoh baris satu berkas sebagai daftar Markdown; hanya kolom yang cocok yang ditampilkan."""
     judul = f"**`{cocokan.berkas}`** · {_angka(cocokan.baris_cocok)} dari {_angka(cocokan.total_baris)} baris"
     baris = []
     for contoh in cocokan.contoh:
-        isi = " · ".join(f"{nama}: {sorot(contoh.get(nama, ''), kata)}" for nama in cocokan.nama_kolom)
+        isi = " · ".join(f"{nama}: {sorot(_satu_baris(contoh.get(nama, '')), kata)}" for nama in cocokan.nama_kolom)
         baris.append(f"- {isi}")
     return "\n".join([judul, *baris])
+
+
+def baris_hasil(hasil: list[Cocokan]) -> list[dict[str, str]]:
+    """Semua contoh baris dari semua berkas, dengan kolom ``berkas`` di depan; kolom lain mengikuti urutan muncul."""
+    baris = []
+    for c in hasil:
+        for contoh in c.contoh:
+            baris.append({"berkas": c.berkas, **contoh})
+    return baris
+
+
+def hasil_csv(hasil: list[Cocokan]) -> str:
+    """Contoh baris yang cocok sebagai CSV; sel kosong untuk kolom yang tidak ada di berkas itu."""
+    baris = baris_hasil(hasil)
+    if not baris:
+        return "berkas\n"
+    return pd.DataFrame(baris).fillna("").to_csv(index=False, lineterminator="\n")
+
+
+def nama_berkas_hasil(kata: str, sekarang: datetime | None = None) -> str:
+    """``hasil_cari_<kata>_<tanggal WIB>.csv``; kata dirapikan jadi huruf kecil dan tanda hubung."""
+    sekarang = sekarang or datetime.now(WIB)
+    slug = re.sub(r"[^a-z0-9]+", "-", rapikan(kata)).strip("-")[:30] or "kata"
+    return f"hasil_cari_{slug}_{sekarang.astimezone(WIB):%Y-%m-%d}.csv"
