@@ -257,3 +257,31 @@ python -m src.cuplikan          # terima keadaan sekarang sebagai cuplikan baru
 Tambahkan satu baris ke `data/insiden.csv`, jalankan `--cek` lagi, dan lihat berkas itu ditandai `✏️ berubah`
 dengan keterangan `+1 baris`. Pola yang sama (cuplikan kecil + perbandingan) dipakai alat seperti dbt, Great
 Expectations, dan pengecekan skema di pipeline data sungguhan.
+
+## 12. Mencari satu kata di semua berkas sekaligus
+
+Sepuluh berkas CSV di `data/` saling terkait, dan pertanyaan yang paling sering muncul sederhana: "kata ini ada
+di berkas mana?". `src/pencarian.py` menjawabnya tanpa basis data: semua berkas dimuat sebagai tabel teks, lalu
+kata kunci dicari di setiap kolom.
+
+Tiga keputusan kecil di dalamnya layak ditiru:
+
+| Keputusan | Alasannya |
+|-----------|-----------|
+| semua sel dibaca sebagai `str` (`dtype=str`, `keep_default_na=False`) | angka `007` tetap `007`, sel kosong tetap `""`, dan tidak ada `NaN` yang berubah jadi teks `nan` |
+| kata kunci dan isi sel sama-sama dirapikan (huruf kecil, aksen dibuang, spasi dipadatkan) | `Jákarta`, `JAKARTA`, dan `jakarta` dianggap sama; pembaca tidak perlu tahu ejaan persis di data |
+| pencarian memakai operasi vektor pandas (`Series.str.contains(..., regex=False)`) | satu panggilan per kolom, bukan satu panggilan per sel; `regex=False` supaya titik dan kurung dicari apa adanya |
+
+Hasil per berkas dibungkus `Cocokan`: jumlah baris cocok, kolom mana saja yang memuat kata itu (urut jumlah
+menurun), dan beberapa contoh baris. Daftar hasil diurutkan menurut baris cocok terbanyak lalu nama berkas, jadi
+urutannya **deterministik**: dua pencarian yang sama selalu memberi tabel yang sama.
+
+Coba sendiri dari terminal:
+
+```bash
+python -c "from src import pencarian; print(pencarian.tabel_hasil(pencarian.cari_di_data('Palantir')))"
+```
+
+Di aplikasi, kotak **🔍 Cari di semua data** memanggil `muat_semua()` sekali lewat `st.cache_data`, lalu `cari()`
+setiap kali kata kuncinya berubah. Memuat sekali dan mencari berkali-kali adalah pola yang sama dengan membangun
+indeks di basis data: biaya mahalnya dibayar di depan, pencariannya murah.
