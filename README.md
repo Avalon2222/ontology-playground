@@ -200,7 +200,7 @@ Pertanyaan yang paling sering muncul saat membuka folder `data/` adalah "kata in
 **🔍 Cari di semua data** di tab penjelasan menjawabnya dengan satu kotak: ketik kata atau angka (minimal 2
 karakter), lalu semua berkas CSV dan JSON di `data/` diperiksa sekaligus tanpa peka huruf besar maupun aksen.
 Hasilnya berupa tabel berkas yang cocok (jumlah baris cocok, total baris, kolom tempat kata itu muncul) dan
-beberapa contoh baris dengan kata kuncinya ditebalkan.
+beberapa contoh baris dengan kata kuncinya ditebalkan. Hasil lengkapnya bisa diunduh sebagai CSV.
 
 Logikanya ada di `src/pencarian.py` dan bisa dipakai langsung dari Python:
 

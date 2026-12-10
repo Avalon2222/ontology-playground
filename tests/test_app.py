@@ -132,3 +132,13 @@ def test_cari_di_semua_data_menemukan_kata_contoh(app):
     app.text_input(key="cari_data").set_value("q").run()
     blok = next(e for e in app.expander if e.label == pencarian.JUDUL)
     assert blok.info[0].value == pencarian.TERLALU_PENDEK
+
+
+def test_hasil_pencarian_bisa_diunduh(app):
+    from src import pencarian
+    app.text_input(key="cari_data").set_value(pencarian.CONTOH).run()
+    blok = next(e for e in app.expander if e.label == pencarian.JUDUL)
+    assert [b.label for b in blok.download_button] == ["⬇️ Unduh hasil pencarian (.csv)"]
+    hasil = pencarian.cari_di_data(pencarian.CONTOH)
+    assert pencarian.hasil_csv(hasil).splitlines()[0].startswith("berkas,")
+    assert pencarian.nama_berkas_hasil(pencarian.CONTOH).startswith("hasil_cari_")
