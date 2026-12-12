@@ -241,5 +241,11 @@ def test_csv_banding_angka_mentah_dan_nama_berkas(harian):
 
 
 
+def test_readme_menjelaskan_pembanding_periode():
+    from src.cuplikan import AKAR
+    readme = (AKAR / "README.md").read_text(encoding="utf-8")
+    assert f"## {dp.JUDUL}" in readme
+    assert "python -m src.dua_periode" in readme and "`src/dua_periode.py`" in readme
+    assert f"`{dp.BERKAS_CONTOH}`" in readme, "berkas contoh disebut di README"
 
 
