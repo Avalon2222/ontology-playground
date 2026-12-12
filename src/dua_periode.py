@@ -405,7 +405,18 @@ def bandingkan_berkas(
     return a, b, bandingkan(tabel, nama_waktu, a, b)
 
 
+def csv_banding(baris: list[Banding], label_a: str, label_b: str) -> str:
+    """Tabel perbandingan sebagai CSV dengan angka mentah (bukan teks berformat) supaya mudah diolah lagi."""
+    kolom = ["metrik", f"a_{label_a}", f"b_{label_b}", "selisih", "perubahan_persen"]
+    data = [[r.metrik, r.a, r.b, r.selisih, None if r.persen is None else round(r.persen, 2)] for r in baris]
+    return pd.DataFrame(data, columns=kolom, dtype=object).to_csv(index=False, lineterminator="\n")
 
+
+
+def nama_berkas_csv(berkas: str, a: Periode, b: Periode) -> str:
+    """``banding_<berkas>_<kunci A>_vs_<kunci B>.csv`` tanpa karakter aneh."""
+    bersih = re.sub(r"[^A-Za-z0-9]+", "_", f"{Path(berkas).stem}_{a.kunci}_vs_{b.kunci}").strip("_")
+    return f"banding_{bersih}.csv"
 
 
 
