@@ -285,3 +285,28 @@ python -c "from src import pencarian; print(pencarian.tabel_hasil(pencarian.cari
 Di aplikasi, kotak **🔍 Cari di semua data** memanggil `muat_semua()` sekali lewat `st.cache_data`, lalu `cari()`
 setiap kali kata kuncinya berubah. Memuat sekali dan mencari berkali-kali adalah pola yang sama dengan membangun
 indeks di basis data: biaya mahalnya dibayar di depan, pencariannya murah.
+
+## 13. Membandingkan dua periode tanpa menulis ulang analisis
+
+Setelah data bisa dicari (bab 12), pertanyaan berikutnya hampir selalu soal waktu: "pelayaran bulan ini lebih
+banyak dari bulan lalu?" `src/dua_periode.py` menjawabnya untuk berkas mana pun di `data/`, dan ada tiga ide yang
+layak dipelajari dari dalamnya.
+
+**Kolom waktu dikenali dari isinya, bukan dari daftar nama.** `jenis_kolom` mencoba membaca tiap kolom sebagai
+angka lalu sebagai tanggal; kolom disebut `tahun` kalau isinya bilangan bulat 1800–2100 dengan nama berbau tahun,
+`epoch` kalau stempel waktu Unix (detik atau milidetik), dan `tanggal` kalau 80% isinya lolos `pd.to_datetime`.
+Ambang 80% itu sengaja: satu-dua sel rusak tidak boleh membuat seluruh kolom tidak terbaca, tetapi kolom teks
+yang kebetulan memuat satu tanggal juga tidak boleh ikut dianggap waktu.
+
+**Periode dibentuk dengan `Series.dt.to_period`, lalu disaring yang ada isinya.** Satu baris kode mengubah
+tanggal menjadi tahun, bulan, minggu, hari, atau jam (`freq` `Y`, `M`, `W-SUN`, `D`, `h`), dan `value_counts`
+langsung memberi tahu periode mana yang benar-benar punya baris. Periode kosong tidak ditawarkan ke pengguna,
+sehingga perbandingan bawaan (dua periode terakhir) selalu bermakna.
+
+**Persentase perubahan punya kasus tepi yang harus eksplisit.** Pembagi nol (periode A tanpa isi) menghasilkan
+`None`, bukan tak hingga; rata-rata periode kosong juga `None`, bukan nol, karena "tidak ada data" berbeda dari
+"nilainya nol". Kolom pengenal seperti `id`, `kode`, `imo`, dan `mmsi` serta koordinat sengaja tidak dijumlahkan:
+angkanya memang angka, tetapi jumlahnya tidak berarti apa-apa.
+
+Coba di terminal: `python -m src.dua_periode data/pelayaran.csv berangkat bulan 2026-10 2026-11`, lalu ganti
+satuannya menjadi `minggu` dan perhatikan bagaimana labelnya berubah.
