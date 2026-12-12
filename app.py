@@ -776,6 +776,10 @@ with tab_cara:
                 st.caption(dua_periode.teks_ringkasan(bp_baris, bp_a.label, bp_b.label))
                 st.dataframe(pd.DataFrame(dua_periode.tabel_banding(bp_baris, bp_a.label, bp_b.label)),
                              hide_index=True, width="stretch")
+                st.download_button(
+                    "⬇️ Unduh perbandingan (.csv)", dua_periode.csv_banding(bp_baris, bp_a.label, bp_b.label),
+                    dua_periode.nama_berkas_csv(bp_berkas, bp_a, bp_b), "text/csv", key="unduh_periode",
+                )
     # APA: satu kotak pencarian untuk semua berkas data. MENGAPA: pertanyaan "kata ini ada di berkas mana?" tidak perlu
     # membuka berkas satu per satu.
     with st.expander(pencarian.JUDUL):

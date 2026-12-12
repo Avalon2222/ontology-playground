@@ -180,6 +180,7 @@ def test_bandingkan_dua_periode_terakhir_dari_berkas_contoh(app):
     baris = dua_periode.bandingkan(df, kolom, a, b)
     assert blok.caption[1].value == dua_periode.teks_ringkasan(baris, a.label, b.label)
     assert list(blok.dataframe[0].value["Metrik"]) == [r.metrik for r in baris]
+    assert [d.label for d in blok.download_button] == ["⬇️ Unduh perbandingan (.csv)"]
     app.selectbox(key="periode_a").select(daftar[0].label).run()
     blok = next(e for e in app.expander if e.label == dua_periode.JUDUL)
     baris = dua_periode.bandingkan(df, kolom, daftar[0], b)

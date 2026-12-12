@@ -229,6 +229,16 @@ def test_berkas_contoh_ada_dan_bisa_dibandingkan(capsys):
     assert dp.BERKAS_CONTOH in keluaran and dp.teks_ringkasan(baris, a.label, b.label) in keluaran
 
 
+def test_csv_banding_angka_mentah_dan_nama_berkas(harian):
+    daftar = dp.daftar_periode(dp.ke_waktu(harian["tanggal"], "tanggal"), "bulan")
+    baris = dp.bandingkan(harian, "tanggal", daftar[0], daftar[1], kolom=["nilai"])
+    csv = dp.csv_banding(baris, daftar[0].label, daftar[1].label).splitlines()
+    assert csv[0] == "metrik,a_Okt 2026,b_Nov 2026,selisih,perubahan_persen"
+    assert csv[1] == "Jumlah baris,31,30,-1,-3.23"
+    assert csv[2] == "Total nilai,465.0,1365.0,900.0,193.55"
+    assert dp.nama_berkas_csv("sub/data harga.csv", daftar[0], daftar[1]) == "banding_data_harga_2026_10_vs_2026_11.csv"
+
+
 
 
 
