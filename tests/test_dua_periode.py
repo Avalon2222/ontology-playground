@@ -249,3 +249,8 @@ def test_readme_menjelaskan_pembanding_periode():
     assert f"`{dp.BERKAS_CONTOH}`" in readme, "berkas contoh disebut di README"
 
 
+def test_belajar_punya_bab_bandingkan_periode():
+    from src.cuplikan import AKAR
+    belajar = (AKAR / "docs" / "BELAJAR.md").read_text(encoding="utf-8")
+    bab = belajar.split("## 13. ")[1].split("\n## ")[0]
+    assert "dua periode" in bab.lower() and "to_period" in bab and "src/dua_periode.py" in bab
