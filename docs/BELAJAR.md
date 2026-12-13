@@ -310,3 +310,27 @@ angkanya memang angka, tetapi jumlahnya tidak berarti apa-apa.
 
 Coba di terminal: `python -m src.dua_periode data/pelayaran.csv berangkat bulan 2026-10 2026-11`, lalu ganti
 satuannya menjadi `minggu` dan perhatikan bagaimana labelnya berubah.
+
+## 14. Klasemen: mengurutkan dengan benar itu tidak sesederhana `sort_values`
+
+Setelah dua periode bisa dibandingkan (bab 13), pertanyaan berikutnya adalah "siapa yang paling besar?".
+`src/klasemen.py` menjawabnya untuk berkas mana pun di `data/`, dan ada tiga keputusan di dalamnya yang layak ditiru.
+
+**Kolom kategori dikenali dari isinya, dengan daftar pengecualian yang eksplisit.** Kolom teks dengan 2–500 nilai
+berbeda dianggap kategori, tetapi tautan, keterangan panjang, pengenal (`id`, `imo`, `callsign`), kode ISO, dan
+kolom terjemahan (`nama_en`) dilewati lewat satu pola regex yang diberi komentar. Daftar pengecualian yang bisa
+dibaca lebih baik daripada ambang statistik yang "kebetulan cocok", karena saat salah tebak kita tahu persis mana yang
+harus diubah.
+
+**Peringkat memakai aturan kompetisi, bukan nomor urut.** `Series.rank(method="min")` memberi dua kategori bernilai
+sama posisi yang sama dan melompati posisi berikutnya (1, 1, 3), persis seperti klasemen liga. Nomor urut biasa
+(`range`) akan memaksa salah satu "kalah" hanya karena namanya lebih dulu secara alfabet. Pengurutan sekundernya
+tetap nama, supaya hasilnya stabil setiap kali dijalankan.
+
+**Yang dibuang harus dihitung.** Baris tanpa kategori tidak hilang diam-diam: jumlahnya ikut di ringkasan
+("3 baris tanpa bendera diabaikan"). Kategori di luar N teratas dilipat menjadi satu baris "lainnya" supaya pangsa
+yang ditampilkan tetap berjumlah 100 %, dan pangsa sengaja tidak dihitung untuk rata-rata atau maksimum karena
+menjumlahkan rata-rata tidak bermakna.
+
+Coba di terminal: `python -m src.klasemen data/kapal.csv bendera total dwt 5`, lalu ganti ukurannya menjadi
+`rata-rata` dan perhatikan kolom pangsa menghilang.

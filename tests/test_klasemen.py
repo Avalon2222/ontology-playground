@@ -214,3 +214,10 @@ def test_readme_menjelaskan_klasemen():
     assert f"`{kl.BERKAS_CONTOH}`" in readme, "berkas contoh disebut di README"
 
 
+def test_belajar_punya_bab_klasemen():
+    from src.cuplikan import AKAR
+    belajar = (AKAR / "docs" / "BELAJAR.md").read_text(encoding="utf-8")
+    bab = belajar.split("## 14. ")[1].split("\n## ")[0]
+    assert "klasemen" in bab.lower() and "method=\"min\"" in bab and "src/klasemen.py" in bab
+
+
