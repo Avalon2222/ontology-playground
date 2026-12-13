@@ -209,6 +209,27 @@ python -m src.kamus_data          # tulis ulang docs/KAMUS_DATA.md
 python -m src.kamus_data --cek    # pastikan berkas dan kolomnya masih sama (keluar 1 kalau beda)
 ```
 
+## 🏆 Klasemen
+
+Di tab penjelasan ada ekspander **🏆 Klasemen**. Pilih satu berkas data, kolom kategorinya (misalnya negara atau
+provinsi), dan ukurannya: total, rata-rata, atau maksimum satu kolom angka, atau sekadar jumlah baris. Kategori lalu
+diurutkan dari yang terbesar (atau terkecil) dalam grafik batang dan tabel, lengkap dengan pangsanya terhadap total;
+kategori di luar daftar dilipat menjadi satu baris supaya totalnya tetap utuh.
+Bawaannya `jenis` menurut total `dwt` pada `kapal.csv`, sepuluh teratas.
+Tabelnya bisa diunduh sebagai CSV dengan angka mentah (bukan teks berformat).
+
+Dari terminal:
+
+```bash
+python -m src.klasemen                       # berkas contoh, kategori dan ukuran bawaan, 10 teratas
+python -m src.klasemen data/kapal.csv jenis "jumlah baris" - 5 terbawah
+```
+
+Semua logikanya murni di `src/klasemen.py` dan diuji di `tests/test_klasemen.py`. Kolom kategori dikenali dari isinya
+(teks dengan 2–500 nilai berbeda; tautan, pengenal, dan keterangan panjang dilewati), peringkat memakai aturan
+kompetisi (nilai sama berbagi posisi dan posisi berikutnya dilompati), dan baris tanpa kategori dihitung lalu
+dilaporkan, bukan dibuang diam-diam.
+
 ## 📆 Bandingkan dua periode
 
 Di tab penjelasan ada ekspander **📆 Bandingkan dua periode**. Pilih satu berkas data, kolom waktunya, dan satuan
