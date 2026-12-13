@@ -205,6 +205,7 @@ def test_klasemen_bawaan_dari_berkas_contoh(app):
     hasil = klasemen.susun(df, kategori, ukuran, angka)
     assert blok.caption[1].value == klasemen.teks_ringkasan(hasil)
     assert list(blok.dataframe[0].value[kategori]) == [b[kategori] for b in klasemen.tabel_klasemen(hasil)]
+    assert "⬇️ Unduh klasemen (.csv)" in [d.label for d in blok.download_button]
     app.radio(key="klasemen_arah").set_value(klasemen.TERBAWAH).run()
     blok = next(e for e in app.expander if e.label == klasemen.JUDUL)
     hasil = klasemen.susun(df, kategori, ukuran, angka, arah=klasemen.TERBAWAH)
