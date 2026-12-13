@@ -206,3 +206,11 @@ def test_csv_klasemen_angka_mentah_dan_nama_berkas(korban):
     assert kl.nama_berkas_csv("sub/data korban.csv", k) == "klasemen_data_korban_negara_total_2_teratas.csv"
 
 
+def test_readme_menjelaskan_klasemen():
+    from src.cuplikan import AKAR
+    readme = (AKAR / "README.md").read_text(encoding="utf-8")
+    assert f"## {kl.JUDUL}" in readme
+    assert "python -m src.klasemen" in readme and "`src/klasemen.py`" in readme
+    assert f"`{kl.BERKAS_CONTOH}`" in readme, "berkas contoh disebut di README"
+
+
