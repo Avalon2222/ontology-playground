@@ -195,3 +195,14 @@ def test_berkas_contoh_ada_dan_bisa_diurutkan(capsys):
     assert "3 terbawah" in capsys.readouterr().out
 
 
+def test_csv_klasemen_angka_mentah_dan_nama_berkas(korban):
+    k = kl.susun(korban, "negara", kl.TOTAL, "korban", n=2)
+    csv = kl.csv_klasemen(k).splitlines()
+    assert csv[0] == "peringkat,negara,total korban,baris,pangsa_persen"
+    assert csv[1] == "1,Myanmar,300.0,2,33.33"
+    assert csv[3] == ",1 negara lainnya,300.0,2,33.33", "baris sisa ikut, tanpa peringkat"
+    maks = kl.susun(korban, "negara", kl.MAKS, "korban")
+    assert kl.csv_klasemen(maks).splitlines()[1] == "1,Sudan,300.0,1,"
+    assert kl.nama_berkas_csv("sub/data korban.csv", k) == "klasemen_data_korban_negara_total_2_teratas.csv"
+
+

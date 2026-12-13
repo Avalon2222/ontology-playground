@@ -297,6 +297,21 @@ def klasemen_berkas(berkas: str = BERKAS_CONTOH, kategori: str | None = None, uk
     return susun(tabel, kategori, ukuran, angka, n, arah)
 
 
+def csv_klasemen(k: Klasemen) -> str:
+    """Klasemen sebagai CSV dengan angka mentah (bukan teks berformat); baris sisa ikut dengan peringkat kosong."""
+    kolom = ["peringkat", k.kategori, label_ukuran(k.ukuran, k.angka).lower(), "baris", "pangsa_persen"]
+    semua = list(k.baris) + ([k.sisa] if k.sisa is not None else [])
+    data = [[b.peringkat or None, b.kategori, b.nilai, b.baris, None if b.pangsa is None else round(b.pangsa, 2)]
+            for b in semua]
+    return pd.DataFrame(data, columns=kolom, dtype=object).to_csv(index=False, lineterminator="\n")
+
+
+def nama_berkas_csv(berkas: str, k: Klasemen) -> str:
+    """``klasemen_<berkas>_<kategori>_<ukuran>_<n>_<arah>.csv`` tanpa karakter aneh."""
+    bagian = f"{Path(berkas).stem}_{k.kategori}_{k.ukuran}_{k.n}_{k.arah}"
+    return "klasemen_" + re.sub(r"[^A-Za-z0-9]+", "_", bagian).strip("_") + ".csv"
+
+
 def main(argv: list[str] | None = None) -> int:
     """``python -m src.klasemen [berkas [kategori [ukuran [angka [n [arah]]]]]]``; ``-`` berarti bawaan."""
     arg = [None if a == "-" else a for a in (sys.argv[1:] if argv is None else argv)] + [None] * 6
