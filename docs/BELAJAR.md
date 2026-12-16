@@ -334,3 +334,27 @@ menjumlahkan rata-rata tidak bermakna.
 
 Coba di terminal: `python -m src.klasemen data/kapal.csv bendera total dwt 5`, lalu ganti ukurannya menjadi
 `rata-rata` dan perhatikan kolom pangsa menghilang.
+
+## 15. Menyaring tabel: tiga jenis kolom, satu topeng boolean
+
+Klasemen (bab 14) menjawab "siapa yang paling besar", tetapi sering kali kebutuhannya lebih sederhana: "tunjukkan
+hanya tanker di atas 50.000 DWT". `src/penyaring.py` melakukannya untuk berkas mana pun di `data/`, dan ada tiga
+keputusan di dalamnya yang layak ditiru.
+
+**Jenis kolom menentukan bentuk syaratnya, dan jenisnya dibaca dari isi, bukan dari `dtype`.** Kolom yang 80 % selnya
+terbaca lewat `pd.to_numeric(errors="coerce")` dianggap angka dan disaring dengan rentang; kolom teks dengan 30 nilai
+berbeda atau kurang dianggap kategori dan disaring dengan daftar pilihan; sisanya teks bebas yang disaring dengan
+potongan kata. Mengandalkan `dtype` saja akan salah pada CSV yang satu selnya berisi "n/a" di tengah kolom angka.
+
+**Setiap syarat menjadi satu topeng boolean, lalu semuanya digabung dengan `&`.** `cocok()` mengembalikan `Series`
+True/False sepanjang tabel, `topeng()` mengalikannya, dan `terapkan()` tinggal mengindeks. Pola ini membuat syarat
+baru mudah ditambah tanpa menyentuh yang lama, dan sel kosong otomatis tidak lolos karena perbandingan dengan NaN
+selalu False. Indeks asli tabel dipertahankan, jadi hasil saringan masih bisa dicocokkan kembali ke sumbernya.
+
+**Sintaks teks kecil membuat fitur yang sama bisa dipakai dari terminal dan diuji tanpa Streamlit.** `kolom=a..b`,
+`kolom=a|b`, dan `kolom~kata` diurai oleh `urai()` menjadi `Syarat` yang persis sama dengan yang dibuat widget, sehingga
+tes cukup membandingkan hasil keduanya. Normalisasi teksnya (huruf kecil, tanpa aksen) dipinjam dari modul pencarian,
+bukan ditulis ulang.
+
+Coba di terminal: `python -m src.penyaring data/kapal.csv "jenis=tanker" "dwt=50000..200000"`, lalu ganti syarat
+pertama menjadi `jenis~tank` dan perhatikan hasilnya sama walau sintaksnya berbeda.
