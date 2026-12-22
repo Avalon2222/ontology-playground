@@ -63,3 +63,72 @@ def test_semua_pasangan_terkuat_dulu_dan_melewati_yang_gagal():
     hasil = kr.semua_pasangan(df, ["x", "acak", "balik", "tetap"])
     assert [(k.x, k.y) for k in hasil] == [("x", "balik"), ("x", "acak"), ("acak", "balik")]
     assert abs(hasil[0].spearman) >= abs(hasil[1].spearman) >= abs(hasil[2].spearman)
+
+
+def test_format_korelasi_bertanda_dan_tanpa_minus_nol():
+    assert kr.format_korelasi(0.874) == "+0,87"
+    assert kr.format_korelasi(-0.31) == "-0,31"
+    assert kr.format_korelasi(-0.001) == kr.format_korelasi(0.0) == "0,00"
+
+
+@pytest.mark.parametrize(("nilai", "sebutan"), [
+    (0.05, "nyaris tidak ada"), (-0.1, "lemah"), (0.3, "sedang"), (-0.6, "kuat"), (0.8, "sangat kuat"),
+    (-1.0, "sangat kuat"), (0.098, "lemah"), (0.094, "nyaris tidak ada"),
+])
+def test_kekuatan_tidak_melihat_tanda(nilai, sebutan):
+    assert kr.kekuatan(nilai) == sebutan
+
+
+def test_teks_ringkasan_arah_dan_baris_yang_dilewati(tabel):
+    teks = kr.teks_ringkasan(kr.korelasi(tabel, "a", "turun"))
+    assert teks.startswith("a dan turun berlawanan arah, hubungannya sangat kuat: Spearman -1,00, Pearson -1,00 dari 5 baris.")
+    assert "Datanya sedikit" in teks
+    assert teks.endswith("1 baris tanpa pasangan nilai lengkap tidak dihitung.")
+    assert "jauh berbeda" not in teks
+
+
+def test_teks_ringkasan_hanya_memperingatkan_kalau_perlu():
+    tenang = kr.teks_ringkasan(kr.Korelasi("x", "y", 1200, 0, 0.55, 0.5))
+    assert tenang == "x dan y searah, hubungannya sedang: Spearman +0,50, Pearson +0,55 dari 1.200 baris."
+    assert "jauh berbeda" in kr.teks_ringkasan(kr.Korelasi("x", "y", 1200, 0, 0.9, 0.5))
+    lepas = kr.teks_ringkasan(kr.Korelasi("x", "y", 1200, 0, 0.02, -0.03))
+    assert lepas.startswith("Hubungan x dan y nyaris tidak ada") and "arah" not in lepas
+
+
+def test_tabel_pasangan_berformat_indonesia():
+    baris = kr.tabel_pasangan([kr.Korelasi("x", "y", 1200, 3, 0.9, -0.5)])
+    assert baris == [{"kolom x": "x", "kolom y": "y", "Spearman": "-0,50", "Pearson": "+0,90", "kekuatan": "sedang",
+                      "baris": "1.200"}]
+
+
+def test_muat_berkas_hanya_yang_punya_pasangan(tmp_path):
+    pd.DataFrame({"x": [1, 2, 3], "y": [3, 1, 2]}).to_csv(tmp_path / "dua.csv", index=False)
+    pd.DataFrame({"x": [1, 2, 3], "nama": list("abc")}).to_csv(tmp_path / "satu.csv", index=False)
+    pd.DataFrame({"x": [1, 2, 3], "y": [5, 5, 5]}).to_csv(tmp_path / "tetap.csv", index=False)
+    assert list(kr.muat_berkas_korelasi(tmp_path)) == ["dua.csv"]
+
+
+def test_contoh_bisa_dihitung_dari_berkas_asli():
+    df = kr.muat_berkas_korelasi()[kr.BERKAS_CONTOH]
+    assert set(kr.CONTOH) <= set(kr.kolom_angka(df))
+    k = kr.korelasi(df, *kr.CONTOH)
+    assert k.jumlah >= kr.SEDIKIT and -1 <= k.spearman <= 1
+
+
+def test_cli_contoh_satu_berkas_dan_dua_kolom(capsys):
+    assert kr.main([]) == 0
+    contoh = capsys.readouterr().out
+    assert contoh.startswith(f"{kr.JUDUL} {kr.BERKAS_CONTOH}") and "Spearman" in contoh
+    assert kr.main([f"data/{kr.BERKAS_CONTOH}", *kr.CONTOH]) == 0
+    assert capsys.readouterr().out == contoh
+    assert kr.main([kr.BERKAS_CONTOH]) == 0
+    assert "kekuatan" in capsys.readouterr().out
+
+
+def test_cli_gagal_dengan_pesan_jelas(capsys):
+    assert kr.main(["tidak_ada.csv"]) == 1
+    assert "tidak bisa dibaca" in capsys.readouterr().err
+    assert kr.main([kr.BERKAS_CONTOH, "satu_kolom"]) == 1
+    assert "Pakai:" in capsys.readouterr().err
+    assert kr.main([kr.BERKAS_CONTOH, kr.CONTOH[0], "kolom_hantu"]) == 1
+    assert "kolom_hantu" in capsys.readouterr().err
