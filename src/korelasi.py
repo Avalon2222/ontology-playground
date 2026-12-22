@@ -224,7 +224,7 @@ def deskripsi(df: pd.DataFrame, k: Korelasi) -> str:
     isi = pasangan_lengkap(df, k.x, k.y)
     rentang = [f"{n} dari {format_angka(isi[n].min())} sampai {format_angka(isi[n].max())}" for n in (k.x, k.y)]
     arah = "mendatar" if round(k.pearson, 2) == 0 else "naik" if k.pearson > 0 else "turun"
-    return f"Diagram pencar {format_angka(k.jumlah)} baris: {rentang[0]}, {rentang[1]}. Garis trennya {arah}."
+    return f"Grafik pencar {format_angka(k.jumlah)} baris: {rentang[0]}, {rentang[1]}. Garis trennya {arah}."
 
 
 def csv_pasangan(pasangan: list[Korelasi]) -> str:
