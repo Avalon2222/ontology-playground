@@ -1,4 +1,6 @@
 """Tes modul korelasi: Pearson dan Spearman, urutan pasangan, ringkasan teks, terminal, dan grafiknya."""
+import io
+
 import pandas as pd
 import pytest
 
@@ -132,3 +134,41 @@ def test_cli_gagal_dengan_pesan_jelas(capsys):
     assert "Pakai:" in capsys.readouterr().err
     assert kr.main([kr.BERKAS_CONTOH, kr.CONTOH[0], "kolom_hantu"]) == 1
     assert "kolom_hantu" in capsys.readouterr().err
+
+
+def test_garis_tren_melewati_titik_yang_lurus():
+    df = pd.DataFrame({"x": [0, 1, 2, 4], "y": [1, 3, 5, 9]})
+    tren_x, tren_y = kr.garis_tren(df, "x", "y")
+    assert tren_x == [0.0, 4.0]
+    assert tren_y == pytest.approx([1.0, 9.0])
+
+
+def test_grafik_pencar_dan_garis_tren(tabel):
+    fig = kr.grafik(tabel, kr.korelasi(tabel, "a", "kuadrat"), template="plotly_white")
+    assert [t.mode for t in fig.data] == ["markers", "lines"]
+    assert list(fig.data[0].x) == [1, 2, 3, 4, 5], "baris yang tidak lengkap tidak digambar"
+    assert fig.layout.title.text == "kuadrat menurut a (Spearman +1,00)"
+
+
+def test_grafik_data_besar_digambar_sebagai_sampel_tetap(monkeypatch):
+    monkeypatch.setattr(kr, "MAKS_TITIK", 50)
+    df = pd.DataFrame({"x": range(200), "y": range(0, 400, 2)})
+    k = kr.korelasi(df, "x", "y")
+    fig, ulang = kr.grafik(df, k), kr.grafik(df, k)
+    assert len(fig.data[0].x) == 50 and list(fig.data[0].x) == list(ulang.data[0].x)
+    assert list(fig.data[1].x) == [0.0, 199.0], "garis tren tetap dari semua baris"
+    assert "50 titik acak dari 200 baris" in fig.layout.title.text
+
+
+def test_deskripsi_menyebut_rentang_dan_arah_tren(tabel):
+    assert kr.deskripsi(tabel, kr.korelasi(tabel, "a", "turun")) == (
+        "Diagram pencar 5 baris: a dari 1 sampai 5, turun dari 2 sampai 10. Garis trennya turun.")
+    datar = pd.DataFrame({"x": [1, 2, 3], "y": [1, 2, 1]})
+    assert kr.deskripsi(datar, kr.korelasi(datar, "x", "y")).endswith("Garis trennya mendatar.")
+
+
+def test_csv_pasangan_berisi_angka_mentah(tabel):
+    pasangan = kr.semua_pasangan(tabel, ["a", "kuadrat", "turun"])
+    hasil = pd.read_csv(io.StringIO(kr.csv_pasangan(pasangan)))
+    assert list(hasil.columns) == ["x", "y", "jumlah", "dilewati", "pearson", "spearman"]
+    assert hasil["pearson"].tolist() == pytest.approx([k.pearson for k in pasangan])

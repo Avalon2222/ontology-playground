@@ -209,6 +209,26 @@ python -m src.kamus_data          # tulis ulang docs/KAMUS_DATA.md
 python -m src.kamus_data --cek    # pastikan berkas dan kolomnya masih sama (keluar 1 kalau beda)
 ```
 
+## 🔗 Korelasi dua kolom
+
+Di tab penjelasan ada ekspander **🔗 Korelasi dua kolom**. Pilih satu berkas data lalu satu pasangan kolom angka;
+hasilnya diagram pencar dengan garis tren dan dua ukuran sekaligus. **Pearson** mengukur hubungan garis lurus dan mudah
+tertarik satu nilai ekstrem, **Spearman** memakai peringkat sehingga lebih tahan. Kalau keduanya jauh berbeda, ringkasannya
+mengingatkan untuk melihat grafiknya dulu. Semua pasangan di berkas itu diurutkan dari yang paling erat dan bisa diunduh
+sebagai CSV.
+
+Dari terminal:
+
+```bash
+python -m src.korelasi                                  # berkas dan kolom contoh
+python -m src.korelasi data/kapal.csv   # semua pasangan kolom angka
+python -m src.korelasi data/kapal.csv dwt panjang_m
+```
+
+Semua logikanya murni di `src/korelasi.py` dan diuji di `tests/test_korelasi.py`. Hanya baris yang kedua kolomnya terisi
+yang dihitung, dan jumlah baris yang dilewati selalu disebut. Korelasi tidak membuktikan sebab-akibat: dua kolom bisa
+searah hanya karena sama-sama dipengaruhi hal lain, misalnya waktu atau ukuran.
+
 ## 📐 Sebaran & pencilan
 
 Di tab penjelasan ada ekspander **📐 Sebaran & pencilan**. Pilih satu berkas data dan satu kolom angka; ringkasannya

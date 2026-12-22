@@ -322,3 +322,22 @@ def test_sebaran_bawaan_lalu_ganti_pengali(app):
         assert blok.download_button[-1].label == "⬇️ Unduh baris pencilan (.csv)"
     else:
         assert blok.info[0].value == sebaran.TANPA_PENCILAN
+
+
+def test_korelasi_bawaan_lalu_ganti_pasangan(app):
+    from src import korelasi
+    blok = next(e for e in app.expander if e.label == korelasi.JUDUL)
+    assert blok.caption[0].value == korelasi.PENGANTAR
+    tabel = korelasi.muat_berkas_korelasi()
+    assert app.selectbox(key="korelasi_berkas").options == list(tabel)
+    df = tabel[korelasi.BERKAS_CONTOH]
+    pasangan = korelasi.semua_pasangan(df, korelasi.kolom_angka(df))
+    pilihan = app.selectbox(key="korelasi_pasangan")
+    assert pilihan.options == [k.label for k in pasangan]
+    assert pilihan.value == " × ".join(korelasi.CONTOH)
+    assert blok.caption[1].value == korelasi.teks_ringkasan(korelasi.korelasi(df, *korelasi.CONTOH))
+    assert len(blok.dataframe[0].value) == len(pasangan)
+    pilihan.select_index(len(pasangan) - 1).run()
+    assert not app.exception
+    blok = next(e for e in app.expander if e.label == korelasi.JUDUL)
+    assert blok.caption[1].value == korelasi.teks_ringkasan(pasangan[-1]), "ringkasan mengikuti pasangan terpilih"
