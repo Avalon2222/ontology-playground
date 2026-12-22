@@ -162,7 +162,7 @@ def test_grafik_data_besar_digambar_sebagai_sampel_tetap(monkeypatch):
 
 def test_deskripsi_menyebut_rentang_dan_arah_tren(tabel):
     assert kr.deskripsi(tabel, kr.korelasi(tabel, "a", "turun")) == (
-        "Diagram pencar 5 baris: a dari 1 sampai 5, turun dari 2 sampai 10. Garis trennya turun.")
+        "Grafik pencar 5 baris: a dari 1 sampai 5, turun dari 2 sampai 10. Garis trennya turun.")
     datar = pd.DataFrame({"x": [1, 2, 3], "y": [1, 2, 1]})
     assert kr.deskripsi(datar, kr.korelasi(datar, "x", "y")).endswith("Garis trennya mendatar.")
 
