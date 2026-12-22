@@ -23,8 +23,8 @@ import streamlit as st
 
 from src import (
     aksesibel, aksi, basis_data, cuplikan, dua_periode, ekspor_excel, glosarium, graf, kamus_data, kesegaran,
-    klasemen, kueri, laporan, mulai_cepat, ontologi, paket_data, panduan, pencarian, penyaring, sebaran, sitasi,
-    statistik, tabel_silang, tautan,
+    klasemen, korelasi, kueri, laporan, mulai_cepat, ontologi, paket_data, panduan, pencarian, penyaring,
+    sebaran, sitasi, statistik, tabel_silang, tautan,
 )
 from src.ontologi import TIPE_OBJEK, TIPE_TAUTAN
 
@@ -57,6 +57,12 @@ def muat_tabel_penyaring():
 def muat_tabel_silang():
     """Berkas data yang punya minimal dua sumbu kategori, dimuat sekali untuk 🧮 Tabel silang."""
     return tabel_silang.muat_berkas_silang()
+
+
+@st.cache_data(show_spinner="Memuat berkas data untuk korelasi…")
+def muat_tabel_korelasi():
+    """Berkas data yang punya pasangan kolom angka, dimuat sekali untuk 🔗 Korelasi dua kolom."""
+    return korelasi.muat_berkas_korelasi()
 
 
 @st.cache_data(show_spinner="Memuat berkas data untuk sebaran…")
@@ -777,6 +783,33 @@ with tab_cara:
             st.dataframe(pd.DataFrame(kamus_data.tabel_kolom(berkas_kamus)), hide_index=True, width="stretch")
             st.download_button("⬇️ Unduh kamus data (.md)", kamus_data.teks_markdown(kamus),
                                kamus_data.NAMA_BERKAS, "text/markdown", key="unduh_kamus")
+    # APA: korelasi dua kolom angka. MENGAPA: "apakah X naik kalau Y naik?" sering dijawab dengan perasaan; dua ukuran yang
+    # berdampingan plus diagram pencarnya menunjukkan kapan jawabannya kuat dan kapan hanya ditarik satu nilai ekstrem.
+    with st.expander(korelasi.JUDUL):
+        st.caption(korelasi.PENGANTAR)
+        kr_tabel = muat_tabel_korelasi()
+        if not kr_tabel:
+            st.info(korelasi.TANPA_DATA)
+        else:
+            kr_nama = list(kr_tabel)
+            kr_berkas = st.selectbox(
+                "Berkas data", kr_nama, key="korelasi_berkas",
+                index=kr_nama.index(korelasi.BERKAS_CONTOH) if korelasi.BERKAS_CONTOH in kr_nama else 0,
+            )
+            kr_df = kr_tabel[kr_berkas]
+            kr_pasangan = korelasi.semua_pasangan(kr_df, korelasi.kolom_angka(kr_df))
+            kr_opsi = [k.label for k in kr_pasangan]
+            kr_contoh = " × ".join(korelasi.CONTOH)
+            kr_pilihan = st.selectbox("Pasangan kolom (paling erat di atas)", kr_opsi, key="korelasi_pasangan",
+                                      index=kr_opsi.index(kr_contoh) if kr_contoh in kr_opsi else 0)
+            kr_hasil = kr_pasangan[kr_opsi.index(kr_pilihan)]
+            st.caption(korelasi.teks_ringkasan(kr_hasil))
+            aksesibel.tampilkan_grafik(st, "korelasi", korelasi.grafik(kr_df, kr_hasil, template=TEMPLATE),
+                                       deskripsi=korelasi.deskripsi(kr_df, kr_hasil), width="stretch",
+                                       key="grafik_korelasi")
+            st.dataframe(pd.DataFrame(korelasi.tabel_pasangan(kr_pasangan)), hide_index=True, width="stretch")
+            st.download_button("⬇️ Unduh semua pasangan (.csv)", korelasi.csv_pasangan(kr_pasangan),
+                               "korelasi_pasangan.csv", "text/csv", key="unduh_korelasi")
     # APA: sebaran satu kolom angka dan baris yang menyimpang. MENGAPA: satu nilai ekstrem cukup untuk menggeser rata-rata
     # dan skala grafik; median, kuartil, dan daftar pencilan menunjukkan baris mana yang perlu dicek lebih dulu.
     with st.expander(sebaran.JUDUL):
